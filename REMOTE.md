@@ -17,6 +17,15 @@ cp .env.example .env
 
 Set `FRIENDLI_TOKEN` inside `.env`.
 
+## Dedicated endpoint config
+
+```env
+FRIENDLI_BASE_URL=https://api.friendli.ai/dedicated/v1
+FRIENDLI_MODEL=depemikqp6eh783
+```
+
+On Dedicated, `FRIENDLI_MODEL` must be the endpoint id. If the endpoint is redeployed and id changes, update `FRIENDLI_MODEL`.
+
 ## 3) Recommended runtime env vars
 
 ```bash
@@ -46,3 +55,12 @@ python smoke_test.py
 ```bash
 ./run_remote.sh --image "chart 50.jpeg" --out out/result.json
 ```
+
+## 7) Batch all test images with one command
+
+```bash
+chmod +x run_remote_batch.sh
+./run_remote_batch.sh --images-dir test-images --out-dir out
+```
+
+This runs each image sequentially and stores outputs in per-image subfolders under `out/`.

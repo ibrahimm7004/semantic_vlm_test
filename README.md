@@ -33,11 +33,38 @@ python src/run.py --image path\to\img.jpg --out out\result.json
 
 For host-python + venv setup on Vast.ai, see `REMOTE.md`.
 
+## Diagnostics
+
+```powershell
+python friendli_probe.py
+pytest -q
+python src/run.py --skip-ocr --image "chart 50.jpeg" --out out/test.json
+```
+
+## Batch Run (test-images)
+
+Run all images in `test-images/` with one command:
+
+```powershell
+python batch_run.py --images-dir test-images --out-dir out
+```
+
+Each image gets its own output folder under `out/` (for example `out/01_chart_31/`) containing `result.json` and `ocr_tokens.json`. A run summary is written to `out/batch_summary.json`.
+
+## Dedicated endpoint config
+
+```env
+FRIENDLI_BASE_URL=https://api.friendli.ai/dedicated/v1
+FRIENDLI_MODEL=depemikqp6eh783
+```
+
+On Dedicated, `FRIENDLI_MODEL` must be the endpoint id. If you redeploy and the endpoint id changes, update `FRIENDLI_MODEL`.
+
 ## Environment variables
 
 - `FRIENDLI_TOKEN` (required)
-- `FRIENDLI_BASE_URL` (default: `https://api.friendli.ai/serverless/v1`)
-- `FRIENDLI_MODEL` (default: `Qwen/Qwen2.5-VL-7B-Instruct`)
+- `FRIENDLI_BASE_URL` (default: `https://api.friendli.ai/dedicated/v1`)
+- `FRIENDLI_MODEL` (default: `depemikqp6eh783`)
 - `OCR_MODEL_ID` (default: `rootsautomation/GutenOCR-3B`)
 - `OCR_MAX_NEW_TOKENS` (default: `256`) for local OCR generation length/speed
 - `MAX_TOKENS` (default: `1500`)
