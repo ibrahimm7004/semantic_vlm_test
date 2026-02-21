@@ -1,11 +1,15 @@
 import argparse
+from datetime import datetime, timezone
 import json
 import math
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+from src.preflight import get_env_report
 
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
@@ -231,6 +235,27 @@ def _build_quality_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _write_batch_env_artifact(out_dir: Path) -> None:
+    repo_version = None
+    try:
+        repo_version = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(Path.cwd()),
+            text=True,
+        ).strip() or None
+    except Exception:
+        repo_version = None
+
+    payload = get_env_report()
+    payload["timestamp_utc"] = datetime.now(timezone.utc).isoformat()
+    payload["repo_version"] = repo_version
+    payload["prompt_version_vlm"] = os.getenv("PROMPT_VERSION_VLM", "vlm_prompt_v1")
+    payload["prompt_version_ocr"] = os.getenv("PROMPT_VERSION_OCR", "ocr_prompt_v1")
+    payload["friendli_base_url"] = os.getenv("FRIENDLI_BASE_URL", "https://api.friendli.ai/dedicated/v1")
+    payload["friendli_model"] = os.getenv("FRIENDLI_MODEL", "depemikqp6eh783")
+    (out_dir / "env.json").write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+
+
 def main() -> int:
     args = parse_args()
 
@@ -238,6 +263,7 @@ def main() -> int:
     images_dir = (root / args.images_dir).resolve()
     out_dir = (root / args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    _write_batch_env_artifact(out_dir)
 
     if not images_dir.exists():
         raise FileNotFoundError(f"Images directory not found: {images_dir}")

@@ -1,6 +1,8 @@
 import argparse
+from datetime import datetime, timezone
 import json
 import os
+import subprocess
 import time
 import traceback
 from pathlib import Path
@@ -29,6 +31,7 @@ try:
         parse_ocr_output,
     )
     from .validate import normalize_and_validate_result
+    from .preflight import assert_torch_healthy, get_env_report
 except ImportError:
     from utils import detect_friendli_mode, image_to_data_url, is_probable_endpoint_id, log, safe_json_parse
     from pipeline_postprocess import (
@@ -40,6 +43,7 @@ except ImportError:
         parse_ocr_output,
     )
     from validate import normalize_and_validate_result
+    from preflight import assert_torch_healthy, get_env_report
 
 
 OCR_PROMPT_TEMPLATE = (
@@ -452,6 +456,38 @@ def write_json(path: Path, payload: Dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
 
 
+def get_repo_version() -> str | None:
+    repo_root = Path(__file__).resolve().parents[1]
+    try:
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=repo_root,
+            text=True,
+        ).strip()
+        return sha or None
+    except Exception:
+        return None
+
+
+def write_env_artifact(
+    env_path: Path,
+    *,
+    prompt_version_vlm: str,
+    prompt_version_ocr: str,
+    friendli_base_url: str,
+    friendli_model: str,
+    preflight_report: Dict[str, Any] | None = None,
+) -> None:
+    payload = dict(preflight_report) if isinstance(preflight_report, dict) else get_env_report()
+    payload["timestamp_utc"] = datetime.now(timezone.utc).isoformat()
+    payload["repo_version"] = get_repo_version()
+    payload["prompt_version_vlm"] = prompt_version_vlm
+    payload["prompt_version_ocr"] = prompt_version_ocr
+    payload["friendli_base_url"] = friendli_base_url
+    payload["friendli_model"] = friendli_model
+    write_json(env_path, payload)
+
+
 def build_canonical_debug(
     *,
     vlm_model: str,
@@ -490,6 +526,7 @@ def main() -> int:
     out_path = resolve_output_path(image_path, args.out)
     out_path = out_path.expanduser().resolve()
     ocr_out_path = out_path.with_name("ocr_tokens.json")
+    env_out_path = out_path.with_name("env.json")
 
     friendli_token = os.getenv("FRIENDLI_TOKEN", "").strip()
     friendli_base_url = os.getenv("FRIENDLI_BASE_URL", "https://api.friendli.ai/dedicated/v1").strip()
@@ -512,6 +549,7 @@ def main() -> int:
     }
 
     ocr_result: Dict[str, Any] = build_ocr_result(model_id=ocr_model_id, tokens=[], ocr_meta=ocr_meta)
+    preflight_report: Dict[str, Any] | None = None
 
     try:
         if not image_path.exists():
@@ -538,6 +576,7 @@ def main() -> int:
                     parse_strategy_override="skip",
                 )
         else:
+            preflight_report = assert_torch_healthy(raise_on_fail=True)
             import torch
 
             torch.manual_seed(0)
@@ -585,6 +624,14 @@ def main() -> int:
                 "result": analysis,
             }
             write_json(out_path, final_payload)
+            write_env_artifact(
+                env_out_path,
+                prompt_version_vlm=prompt_version_vlm,
+                prompt_version_ocr=prompt_version_ocr,
+                friendli_base_url=friendli_base_url,
+                friendli_model=friendli_model,
+                preflight_report=preflight_report,
+            )
             log(f"Saved final result (hard abstain): {out_path}")
             return 0
 
@@ -648,6 +695,14 @@ def main() -> int:
             "result": analysis,
         }
         write_json(out_path, final_payload)
+        write_env_artifact(
+            env_out_path,
+            prompt_version_vlm=prompt_version_vlm,
+            prompt_version_ocr=prompt_version_ocr,
+            friendli_base_url=friendli_base_url,
+            friendli_model=friendli_model,
+            preflight_report=preflight_report,
+        )
         log(f"Saved final result: {out_path}")
         return 0
 
@@ -663,6 +718,14 @@ def main() -> int:
         }
         write_json(out_path, error_payload)
         write_json(ocr_out_path, ocr_result)
+        write_env_artifact(
+            env_out_path,
+            prompt_version_vlm=prompt_version_vlm,
+            prompt_version_ocr=prompt_version_ocr,
+            friendli_base_url=friendli_base_url,
+            friendli_model=friendli_model,
+            preflight_report=preflight_report,
+        )
         log(f"Saved error result: {out_path}", level="ERROR")
         return 1
 

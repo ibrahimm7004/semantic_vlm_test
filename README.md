@@ -31,6 +31,12 @@ Use these first when OCR fails: check `parse_strategy_used`, `ended_with_sentine
 - `validation_errors`
 - `evidence_snippet` (small OCR token-text sample)
 
+`env.json` is also written per run (next to `result.json` and `ocr_tokens.json`) with runtime details:
+- python/platform
+- torch/torchvision/cuda versions
+- gpu availability/name/count
+- prompt versions and Friendli base/model (no token)
+
 ## Quickstart (Windows, Python 3.10+)
 
 ```powershell
@@ -53,6 +59,8 @@ python src/run.py --image path\to\img.jpg --out out\result.json
 ## Vast.ai GPU
 
 For host-python + venv setup on Vast.ai, see `REMOTE.md`.
+Use a PyTorch template and keep template-provided `torch`/`torchvision` by default.
+`setup_venv.sh` installs only core dependencies unless you explicitly run `INSTALL_TORCH=1 ./setup_venv.sh`.
 
 ## Diagnostics
 
