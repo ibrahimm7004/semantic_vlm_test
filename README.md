@@ -5,6 +5,7 @@ Local OCR + semantic extraction pipeline for trading-chart images.
 ## What it does
 
 1. Runs GutenOCR locally (`rootsautomation/GutenOCR-3B`) to get OCR tokens with bounding boxes.
+   - OCR prompt requests truncation-resistant JSONL (`{"t": "...", "b": [x1,y1,x2,y2]}` per line) terminated by `__END__`.
 2. Sends the original image (as base64 data URL) and OCR JSON to Qwen via Friendli OpenAI-compatible API.
 3. Saves:
    - final result JSON to `--out` (or next to image if omitted)
@@ -41,6 +42,8 @@ pytest -q
 python src/run.py --skip-ocr --image "chart 50.jpeg" --out out/test.json
 ```
 
+`--skip-ocr` now hard-abstains by default (no VLM call) unless you opt in with `--allow-vlm-without-ocr`.
+
 ## Batch Run (test-images)
 
 Run all images in `test-images/` with one command:
@@ -66,7 +69,8 @@ On Dedicated, `FRIENDLI_MODEL` must be the endpoint id. If you redeploy and the 
 - `FRIENDLI_BASE_URL` (default: `https://api.friendli.ai/dedicated/v1`)
 - `FRIENDLI_MODEL` (default: `depemikqp6eh783`)
 - `OCR_MODEL_ID` (default: `rootsautomation/GutenOCR-3B`)
-- `OCR_MAX_NEW_TOKENS` (default: `256`) for local OCR generation length/speed
+- `OCR_MAX_NEW_TOKENS` (default: `4096`) for local OCR generation length/speed
+- `OCR_MAX_ITEMS` (default: `250`) cap for OCR tokens requested in JSONL output
 - `MAX_TOKENS` (default: `1500`)
 
 ## Troubleshooting

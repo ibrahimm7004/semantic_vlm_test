@@ -79,6 +79,94 @@ def extract_first_json_array(text: str) -> str | None:
     return None
 
 
+def parse_ocr_jsonl(raw_text: str) -> list[dict[str, Any]]:
+    lines = raw_text.splitlines()
+    items: list[dict[str, Any]] = []
+    for line in lines:
+        candidate = line.strip()
+        if not candidate:
+            continue
+        if candidate == "__END__":
+            break
+        try:
+            obj = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        text_val = obj.get("t")
+        bbox_val = obj.get("b")
+        if not isinstance(text_val, str):
+            continue
+        if not isinstance(bbox_val, list) or len(bbox_val) != 4:
+            continue
+        try:
+            bbox_nums = [int(round(float(v))) for v in bbox_val]
+        except (TypeError, ValueError):
+            continue
+        items.append({"t": text_val, "b": bbox_nums})
+    return items
+
+
+def salvage_partial_legacy_objects(raw_text: str) -> list[dict[str, Any]]:
+    objects: list[str] = []
+    depth = 0
+    in_string = False
+    escape = False
+    start: int | None = None
+    for idx, ch in enumerate(raw_text):
+        if in_string:
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_string = False
+            continue
+
+        if ch == '"':
+            in_string = True
+            continue
+        if ch == "{":
+            if depth == 0:
+                start = idx
+            depth += 1
+            continue
+        if ch == "}":
+            if depth > 0:
+                depth -= 1
+                if depth == 0 and start is not None:
+                    objects.append(raw_text[start : idx + 1])
+                    start = None
+
+    items: list[dict[str, Any]] = []
+    for obj_text in objects:
+        try:
+            obj = json.loads(obj_text)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        if "text" in obj and "bbox" in obj:
+            text_val = obj.get("text")
+            bbox_val = obj.get("bbox")
+        elif "t" in obj and "b" in obj:
+            text_val = obj.get("t")
+            bbox_val = obj.get("b")
+        else:
+            continue
+        if not isinstance(text_val, str):
+            continue
+        if not isinstance(bbox_val, list) or len(bbox_val) != 4:
+            continue
+        try:
+            bbox_nums = [int(round(float(v))) for v in bbox_val]
+        except (TypeError, ValueError):
+            continue
+        items.append({"text": text_val, "bbox": bbox_nums})
+    return items
+
+
 def safe_json_parse(text: Any) -> Any:
     if isinstance(text, (dict, list)):
         return text

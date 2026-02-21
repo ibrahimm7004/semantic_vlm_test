@@ -20,15 +20,37 @@ try:
         log,
         safe_json_parse,
     )
+    from .pipeline_postprocess import (
+        build_hard_abstain_result,
+        compact_tokens_to_output_tokens,
+        normalize_ocr_tokens_for_output,
+        parse_ocr_output,
+        sanitize_model_result,
+        validate_and_enforce_grounding,
+    )
 except ImportError:
     from utils import detect_friendli_mode, image_to_data_url, is_probable_endpoint_id, log, safe_json_parse
+    from pipeline_postprocess import (
+        build_hard_abstain_result,
+        compact_tokens_to_output_tokens,
+        normalize_ocr_tokens_for_output,
+        parse_ocr_output,
+        sanitize_model_result,
+        validate_and_enforce_grounding,
+    )
 
 
-OCR_PROMPT = (
-    'Return OCR as a JSON array of objects with keys "text" and "bbox" '
-    'where bbox is [x1,y1,x2,y2] in pixel coords. '
-    "Output only valid JSON. No markdown. No commentary. Begin with '[' and end with ']'."
+OCR_PROMPT_TEMPLATE = (
+    "Output OCR as JSONL only. One JSON object per line, no markdown, no commentary. "
+    'Each line must be {{"t":"<token_text>","b":[x1,y1,x2,y2]}} with integer pixel coordinates. '
+    "Return at most {max_items} tokens; prioritize numeric labels, entry/stop/targets, SL/TP, "
+    "price levels, and annotated text near drawings; ignore repetitive axis tick labels and clutter. "
+    "After the last JSONL object, output a single line exactly: __END__"
 )
+
+
+def build_ocr_prompt(max_items: int) -> str:
+    return OCR_PROMPT_TEMPLATE.format(max_items=max_items)
 
 
 def parse_args() -> argparse.Namespace:
@@ -51,6 +73,12 @@ def parse_args() -> argparse.Namespace:
         default=True,
         help="Verify FRIENDLI_MODEL is reachable on FRIENDLI_BASE_URL before the main request.",
     )
+    parser.add_argument(
+        "--allow-vlm-without-ocr",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Allow VLM call even when OCR parsing failed or OCR token list is empty (research only).",
+    )
     return parser.parse_args()
 
 
@@ -63,46 +91,30 @@ def resolve_output_path(image_path: Path, out_arg: str | None) -> Path:
     return image_path.with_name(f"{image_path.stem}.result.json")
 
 
-def normalize_ocr_tokens(parsed: Any) -> tuple[List[Dict[str, Any]], str | None]:
-    if not isinstance(parsed, list):
-        return [], "OCR output was not a JSON array."
-
-    tokens: List[Dict[str, Any]] = []
-    for item in parsed:
-        if not isinstance(item, dict):
-            continue
-        text = str(item.get("text", "")).strip()
-        bbox = item.get("bbox")
-        if not isinstance(bbox, list) or len(bbox) != 4:
-            continue
-        try:
-            bbox_nums = [int(round(float(v))) for v in bbox]
-        except (TypeError, ValueError):
-            continue
-        tokens.append({"text": text, "bbox": bbox_nums})
-    return tokens, None
-
-
 def build_ocr_result(
     model_id: str,
     tokens: List[Dict[str, Any]],
+    prompt: str,
     raw_text: str = "",
     parse_error: str | None = None,
+    parse_warning: str | None = None,
 ) -> Dict[str, Any]:
     result: Dict[str, Any] = {
         "model": model_id,
-        "prompt": OCR_PROMPT,
+        "prompt": prompt,
         "tokens": tokens,
         "raw_text": raw_text,
         "error": parse_error,
     }
+    if parse_warning:
+        result["warning"] = parse_warning
     if parse_error and raw_text:
         result["raw_head"] = raw_text[:200]
         result["raw_tail"] = raw_text[-200:] if raw_text else ""
     return result
 
 
-def load_ocr_json(ocr_json_path: Path, model_id: str) -> Dict[str, Any]:
+def load_ocr_json(ocr_json_path: Path, model_id: str, prompt: str, max_items: int) -> Dict[str, Any]:
     if not ocr_json_path.exists():
         raise FileNotFoundError(f"OCR JSON does not exist: {ocr_json_path}")
 
@@ -110,13 +122,14 @@ def load_ocr_json(ocr_json_path: Path, model_id: str) -> Dict[str, Any]:
     parsed = safe_json_parse(raw_text)
 
     if isinstance(parsed, dict) and isinstance(parsed.get("tokens"), list):
-        tokens, normalize_error = normalize_ocr_tokens(parsed["tokens"])
+        tokens, normalize_error = normalize_ocr_tokens_for_output(parsed["tokens"], max_items=max_items)
         parse_error = parsed.get("error")
         if normalize_error and not parse_error:
             parse_error = normalize_error
         result = build_ocr_result(
             model_id=model_id,
             tokens=tokens,
+            prompt=prompt,
             raw_text=str(parsed.get("raw_text", raw_text)),
             parse_error=parse_error,
         )
@@ -126,20 +139,22 @@ def load_ocr_json(ocr_json_path: Path, model_id: str) -> Dict[str, Any]:
             result["raw_tail"] = parsed["raw_tail"]
         return result
 
-    tokens, parse_error = normalize_ocr_tokens(parsed)
+    tokens, parse_error = normalize_ocr_tokens_for_output(parsed, max_items=max_items)
     return build_ocr_result(
         model_id=model_id,
         tokens=tokens,
+        prompt=prompt,
         raw_text=raw_text,
         parse_error=parse_error,
     )
 
 
-def run_guten_ocr(image_path: Path, model_id: str, max_new_tokens: int) -> Dict[str, Any]:
+def run_guten_ocr(image_path: Path, model_id: str, max_new_tokens: int, max_items: int) -> Dict[str, Any]:
     import torch
     from qwen_vl_utils import process_vision_info
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
+    ocr_prompt = build_ocr_prompt(max_items=max_items)
     log(f"Loading OCR model: {model_id}")
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
         model_id,
@@ -153,7 +168,7 @@ def run_guten_ocr(image_path: Path, model_id: str, max_new_tokens: int) -> Dict[
             "role": "user",
             "content": [
                 {"type": "image", "image": str(image_path)},
-                {"type": "text", "text": OCR_PROMPT},
+                {"type": "text", "text": ocr_prompt},
             ],
         }
     ]
@@ -196,14 +211,19 @@ def run_guten_ocr(image_path: Path, model_id: str, max_new_tokens: int) -> Dict[
         clean_up_tokenization_spaces=False,
     )[0]
 
-    parsed = safe_json_parse(raw_text)
-    tokens, parse_error = normalize_ocr_tokens(parsed)
+    parse_meta = parse_ocr_output(raw_text=raw_text, max_items=max_items)
+    compact_tokens = parse_meta["tokens"]
+    tokens = compact_tokens_to_output_tokens(compact_tokens)
+    parse_error = parse_meta["ocr_error"]
+    parse_warning = "salvaged_partial_objects=true" if parse_meta.get("salvaged_partial") else None
 
     result = build_ocr_result(
         model_id=model_id,
         tokens=tokens,
+        prompt=ocr_prompt,
         raw_text=raw_text,
         parse_error=parse_error,
+        parse_warning=parse_warning,
     )
     if parse_error:
         log(f"OCR parse warning: {parse_error}", level="WARN")
@@ -392,45 +412,73 @@ def main() -> int:
     friendli_base_url = os.getenv("FRIENDLI_BASE_URL", "https://api.friendli.ai/dedicated/v1").strip()
     friendli_model = os.getenv("FRIENDLI_MODEL", "depemikqp6eh783").strip()
     ocr_model_id = os.getenv("OCR_MODEL_ID", "rootsautomation/GutenOCR-3B").strip()
-    ocr_max_new_tokens = int(os.getenv("OCR_MAX_NEW_TOKENS", "256"))
+    ocr_max_new_tokens = int(os.getenv("OCR_MAX_NEW_TOKENS", "4096"))
+    ocr_max_items = int(os.getenv("OCR_MAX_ITEMS", "250"))
     max_tokens = int(os.getenv("MAX_TOKENS", "1500"))
+    ocr_prompt = build_ocr_prompt(max_items=ocr_max_items)
 
-    ocr_result: Dict[str, Any] = build_ocr_result(model_id=ocr_model_id, tokens=[])
+    ocr_result: Dict[str, Any] = build_ocr_result(model_id=ocr_model_id, tokens=[], prompt=ocr_prompt)
 
     try:
-        import torch
-
         if not image_path.exists():
             raise FileNotFoundError(f"Image does not exist: {image_path}")
-        if not friendli_token:
-            raise ValueError("FRIENDLI_TOKEN is missing. Set it in .env.")
 
         friendli_mode = validate_friendli_config(friendli_base_url, friendli_model)
         log(f"Friendli config mode={friendli_mode} base_url={friendli_base_url} model={friendli_model}")
+
+        if args.skip_ocr:
+            if args.ocr_json:
+                ocr_result = load_ocr_json(
+                    Path(args.ocr_json).expanduser().resolve(),
+                    model_id=ocr_model_id,
+                    prompt=ocr_prompt,
+                    max_items=ocr_max_items,
+                )
+            else:
+                ocr_result = build_ocr_result(model_id=ocr_model_id, tokens=[], prompt=ocr_prompt, parse_error="skipped")
+        else:
+            import torch
+
+            torch.manual_seed(0)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(0)
+            ocr_result = run_guten_ocr(
+                image_path=image_path,
+                model_id=ocr_model_id,
+                max_new_tokens=ocr_max_new_tokens,
+                max_items=ocr_max_items,
+            )
+        write_json(ocr_out_path, ocr_result)
+        log(f"Saved OCR intermediate: {ocr_out_path}")
+
+        ocr_tokens = ocr_result.get("tokens", [])
+        ocr_error = ocr_result.get("error")
+        ocr_parse_ok = ocr_error is None and isinstance(ocr_tokens, list) and len(ocr_tokens) > 0
+
+        if not ocr_parse_ok and not args.allow_vlm_without_ocr:
+            analysis = build_hard_abstain_result(
+                reason=ocr_error,
+                debug_meta={"model": friendli_model},
+            )
+            final_payload = {
+                "status": "ok",
+                "image": str(image_path),
+                "ocr_model": ocr_model_id,
+                "friendli_model": friendli_model,
+                "result": analysis,
+            }
+            write_json(out_path, final_payload)
+            log(f"Saved final result (hard abstain): {out_path}")
+            return 0
+
+        if not friendli_token:
+            raise ValueError("FRIENDLI_TOKEN is missing. Set it in .env.")
         if args.verify_endpoint:
             verify_friendli_endpoint(
                 token=friendli_token,
                 base_url=friendli_base_url,
                 model=friendli_model,
             )
-
-        torch.manual_seed(0)
-        if torch.cuda.is_available():
-            torch.cuda.manual_seed_all(0)
-
-        if args.skip_ocr:
-            if args.ocr_json:
-                ocr_result = load_ocr_json(Path(args.ocr_json).expanduser().resolve(), model_id=ocr_model_id)
-            else:
-                ocr_result = build_ocr_result(model_id=ocr_model_id, tokens=[], parse_error="skipped")
-        else:
-            ocr_result = run_guten_ocr(
-                image_path=image_path,
-                model_id=ocr_model_id,
-                max_new_tokens=ocr_max_new_tokens,
-            )
-        write_json(ocr_out_path, ocr_result)
-        log(f"Saved OCR intermediate: {ocr_out_path}")
 
         prompt = build_user_prompt(ocr_tokens=ocr_result["tokens"], ocr_error=ocr_result.get("error"))
         image_data_url = image_to_data_url(image_path)
@@ -444,12 +492,21 @@ def main() -> int:
             user_prompt=prompt,
         )
 
-        debug = analysis.get("debug")
-        if not isinstance(debug, dict):
-            debug = {}
+        analysis = sanitize_model_result(analysis)
+        debug = analysis.setdefault("debug", {})
         debug.setdefault("used_ocr_token_count", len(ocr_result.get("tokens", [])))
         debug.setdefault("model", friendli_model)
+        debug["ocr_parse_ok"] = ocr_parse_ok
+        if not ocr_parse_ok:
+            debug["ocr_error"] = ocr_error
+            if args.allow_vlm_without_ocr:
+                debug["warning"] = "UNSAFE_NO_OCR_GROUNDING"
         analysis["debug"] = debug
+        analysis, _validation_errors = validate_and_enforce_grounding(
+            analysis,
+            sent_ocr_tokens=ocr_result.get("tokens", []),
+            ocr_parse_ok=ocr_parse_ok,
+        )
 
         final_payload = {
             "status": "ok",
