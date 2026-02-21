@@ -6,6 +6,10 @@ Local OCR + semantic extraction pipeline for trading-chart images.
 
 1. Runs GutenOCR locally (`rootsautomation/GutenOCR-3B`) to get OCR tokens with bounding boxes.
    - OCR prompt requests truncation-resistant JSONL (`{"t": "...", "b": [x1,y1,x2,y2]}` per line) terminated by `__END__`.
+   - Parser accepts:
+     - JSONL of `{t,b}` lines ending with `__END__`
+     - JSON array of `{t,b}` objects
+     - JSON array of strings (bbox unavailable)
 2. Sends the original image (as base64 data URL) and OCR JSON to Qwen via Friendli OpenAI-compatible API.
 3. Saves:
    - final result JSON to `--out` (or next to image if omitted)
@@ -15,7 +19,7 @@ Local OCR + semantic extraction pipeline for trading-chart images.
 
 `ocr_tokens.json` now includes high-signal OCR diagnostics:
 - `raw_len_chars`, `raw_head`, `raw_tail`
-- `parse_strategy_used` (`jsonl` | `array` | `salvage` | `fail` | `skip`)
+- `parse_strategy_used` (`jsonl` | `array` | `array_strings` | `salvage` | `fail` | `skip`)
 - `ended_with_sentinel`, `complete_lines_parsed`, `salvaged_partial`
 - `token_count_total`, `token_count_numeric_like`, `bbox_present_rate`
 - `ocr_meta` (`model_name`, `max_new_tokens`, `max_items`, `temperature`, `top_p`, `prompt_version_ocr`)

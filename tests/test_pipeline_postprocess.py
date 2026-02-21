@@ -34,6 +34,13 @@ def test_parse_ocr_output_array_and_fail_strategies() -> None:
     array_raw = '[{"t":"100","b":[1,2,3,4]}]'
     array_parsed = parse_ocr_output(array_raw)
     assert array_parsed["parse_strategy_used"] == "array"
+    assert array_parsed["ocr_parse_ok"] is True
+
+    array_strings_raw = '["ENTRY", "$123.45", "TP1"]'
+    array_strings_parsed = parse_ocr_output(array_strings_raw)
+    assert array_strings_parsed["parse_strategy_used"] == "array_strings"
+    assert array_strings_parsed["ocr_parse_ok"] is True
+    assert [t["t"] for t in array_strings_parsed["tokens"]] == ["ENTRY", "$123.45", "TP1"]
 
     fail_raw = '{"oops": true'
     fail_parsed = parse_ocr_output(fail_raw)
@@ -66,6 +73,33 @@ def test_ocr_diagnostics_counts_and_truncation_flags() -> None:
     assert diagnostics["token_count_total"] == 2
     assert diagnostics["token_count_numeric_like"] == 1
     assert diagnostics["bbox_present_rate"] == 1.0
+
+
+def test_ocr_diagnostics_array_strings_has_no_bbox_rate() -> None:
+    raw = '["ENTRY", "$1,200", "TP"]'
+    parse_meta = parse_ocr_output(raw)
+    tokens = [
+        {"text": "ENTRY", "bbox": None},
+        {"text": "$1,200", "bbox": None},
+        {"text": "TP", "bbox": None},
+    ]
+    diagnostics = build_ocr_diagnostics(
+        raw_text=raw,
+        tokens=tokens,
+        parse_meta=parse_meta,
+        ocr_meta={
+            "model_name": "rootsautomation/GutenOCR-3B",
+            "max_new_tokens": 4096,
+            "max_items": 250,
+            "temperature": 0,
+            "top_p": 1,
+            "prompt_version_ocr": "ocr_prompt_v1",
+        },
+    )
+    assert diagnostics["parse_strategy_used"] == "array_strings"
+    assert diagnostics["bbox_present_rate"] == 0.0
+    assert diagnostics["token_count_total"] == 3
+    assert diagnostics["token_count_numeric_like"] == 1
 
 
 def test_ocr_diagnostics_jsonl_truncated_without_sentinel() -> None:

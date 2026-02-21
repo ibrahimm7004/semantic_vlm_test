@@ -8,6 +8,11 @@ except ImportError:
 
 
 def _normalize_single_token(item: Any) -> Dict[str, Any] | None:
+    if isinstance(item, str):
+        text = item.strip()
+        if not text:
+            return None
+        return {"t": text, "b": None}
     if not isinstance(item, dict):
         return None
     if "t" in item and "b" in item:
@@ -73,6 +78,26 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
         }
 
     parsed = safe_json_parse(raw_text)
+    if isinstance(parsed, list) and parsed and all(isinstance(item, str) for item in parsed):
+        string_tokens: List[Dict[str, Any]] = []
+        for item in parsed:
+            text = item.strip()
+            if not text:
+                continue
+            string_tokens.append({"t": text, "b": None})
+            if max_items is not None and max_items > 0 and len(string_tokens) >= max_items:
+                break
+        if string_tokens:
+            return {
+                "tokens": string_tokens,
+                "ocr_parse_ok": True,
+                "ocr_error": None,
+                "parse_strategy_used": "array_strings",
+                "ended_with_sentinel": False,
+                "complete_lines_parsed": 0,
+                "salvaged_partial": False,
+            }
+
     array_tokens, _ = normalize_ocr_tokens_compact(parsed, max_items=max_items)
     if array_tokens:
         return {
@@ -126,7 +151,14 @@ def is_valid_bbox(value: Any) -> bool:
 
 
 def build_evidence_snippet(tokens: List[Dict[str, Any]], max_items: int = 10) -> List[str]:
-    token_texts = [str(t.get("text", "")).strip() for t in tokens if isinstance(t, dict)]
+    token_texts: List[str] = []
+    for token in tokens:
+        if not isinstance(token, dict):
+            continue
+        candidate = token.get("t", token.get("text", ""))
+        text = str(candidate).strip()
+        if text:
+            token_texts.append(text)
     token_texts = [t for t in token_texts if t]
     numeric_first = [t for t in token_texts if is_numeric_like_text(t)]
     if numeric_first:
