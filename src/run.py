@@ -21,23 +21,25 @@ try:
         safe_json_parse,
     )
     from .pipeline_postprocess import (
+        build_evidence_snippet,
+        build_ocr_diagnostics,
         build_hard_abstain_result,
         compact_tokens_to_output_tokens,
         normalize_ocr_tokens_for_output,
         parse_ocr_output,
-        sanitize_model_result,
-        validate_and_enforce_grounding,
     )
+    from .validate import normalize_and_validate_result
 except ImportError:
     from utils import detect_friendli_mode, image_to_data_url, is_probable_endpoint_id, log, safe_json_parse
     from pipeline_postprocess import (
+        build_evidence_snippet,
+        build_ocr_diagnostics,
         build_hard_abstain_result,
         compact_tokens_to_output_tokens,
         normalize_ocr_tokens_for_output,
         parse_ocr_output,
-        sanitize_model_result,
-        validate_and_enforce_grounding,
     )
+    from validate import normalize_and_validate_result
 
 
 OCR_PROMPT_TEMPLATE = (
@@ -94,62 +96,93 @@ def resolve_output_path(image_path: Path, out_arg: str | None) -> Path:
 def build_ocr_result(
     model_id: str,
     tokens: List[Dict[str, Any]],
-    prompt: str,
+    ocr_meta: Dict[str, Any],
     raw_text: str = "",
     parse_error: str | None = None,
     parse_warning: str | None = None,
+    parse_meta: Dict[str, Any] | None = None,
+    parse_strategy_override: str | None = None,
 ) -> Dict[str, Any]:
+    diagnostics = build_ocr_diagnostics(
+        raw_text=raw_text,
+        tokens=tokens,
+        parse_meta=parse_meta,
+        ocr_meta=ocr_meta,
+        parse_strategy_override=parse_strategy_override,
+        head_tail_chars=500,
+    )
     result: Dict[str, Any] = {
         "model": model_id,
-        "prompt": prompt,
         "tokens": tokens,
         "raw_text": raw_text,
         "error": parse_error,
+        **diagnostics,
     }
     if parse_warning:
         result["warning"] = parse_warning
-    if parse_error and raw_text:
-        result["raw_head"] = raw_text[:200]
-        result["raw_tail"] = raw_text[-200:] if raw_text else ""
     return result
 
 
-def load_ocr_json(ocr_json_path: Path, model_id: str, prompt: str, max_items: int) -> Dict[str, Any]:
+def load_ocr_json(
+    ocr_json_path: Path,
+    model_id: str,
+    max_items: int,
+    max_new_tokens: int,
+    prompt_version_ocr: str,
+) -> Dict[str, Any]:
     if not ocr_json_path.exists():
         raise FileNotFoundError(f"OCR JSON does not exist: {ocr_json_path}")
 
     raw_text = ocr_json_path.read_text(encoding="utf-8")
     parsed = safe_json_parse(raw_text)
 
+    ocr_meta = {
+        "model_name": model_id,
+        "max_new_tokens": max_new_tokens,
+        "max_items": max_items,
+        "temperature": 0,
+        "top_p": 1,
+        "prompt_version_ocr": prompt_version_ocr,
+    }
+
     if isinstance(parsed, dict) and isinstance(parsed.get("tokens"), list):
         tokens, normalize_error = normalize_ocr_tokens_for_output(parsed["tokens"], max_items=max_items)
         parse_error = parsed.get("error")
         if normalize_error and not parse_error:
             parse_error = normalize_error
+        raw = str(parsed.get("raw_text", raw_text))
+        parse_meta = parse_ocr_output(raw, max_items=max_items) if raw else None
+        parse_strategy_override = str(parsed.get("parse_strategy_used")) if parsed.get("parse_strategy_used") else None
         result = build_ocr_result(
             model_id=model_id,
             tokens=tokens,
-            prompt=prompt,
-            raw_text=str(parsed.get("raw_text", raw_text)),
+            ocr_meta=ocr_meta,
+            raw_text=raw,
             parse_error=parse_error,
+            parse_meta=parse_meta,
+            parse_strategy_override=parse_strategy_override,
         )
-        if "raw_head" in parsed:
-            result["raw_head"] = parsed["raw_head"]
-        if "raw_tail" in parsed:
-            result["raw_tail"] = parsed["raw_tail"]
         return result
 
     tokens, parse_error = normalize_ocr_tokens_for_output(parsed, max_items=max_items)
+    parse_meta = parse_ocr_output(raw_text, max_items=max_items) if raw_text else None
     return build_ocr_result(
         model_id=model_id,
         tokens=tokens,
-        prompt=prompt,
+        ocr_meta=ocr_meta,
         raw_text=raw_text,
         parse_error=parse_error,
+        parse_meta=parse_meta,
     )
 
 
-def run_guten_ocr(image_path: Path, model_id: str, max_new_tokens: int, max_items: int) -> Dict[str, Any]:
+def run_guten_ocr(
+    image_path: Path,
+    model_id: str,
+    max_new_tokens: int,
+    max_items: int,
+    prompt_version_ocr: str,
+) -> Dict[str, Any]:
     import torch
     from qwen_vl_utils import process_vision_info
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
@@ -216,14 +249,23 @@ def run_guten_ocr(image_path: Path, model_id: str, max_new_tokens: int, max_item
     tokens = compact_tokens_to_output_tokens(compact_tokens)
     parse_error = parse_meta["ocr_error"]
     parse_warning = "salvaged_partial_objects=true" if parse_meta.get("salvaged_partial") else None
+    ocr_meta = {
+        "model_name": model_id,
+        "max_new_tokens": max_new_tokens,
+        "max_items": max_items,
+        "temperature": 0,
+        "top_p": 1,
+        "prompt_version_ocr": prompt_version_ocr,
+    }
 
     result = build_ocr_result(
         model_id=model_id,
         tokens=tokens,
-        prompt=ocr_prompt,
+        ocr_meta=ocr_meta,
         raw_text=raw_text,
         parse_error=parse_error,
         parse_warning=parse_warning,
+        parse_meta=parse_meta,
     )
     if parse_error:
         log(f"OCR parse warning: {parse_error}", level="WARN")
@@ -275,6 +317,7 @@ def call_friendli(
     max_tokens: int,
     image_data_url: str,
     user_prompt: str,
+    seed: int | None = None,
 ) -> Dict[str, Any]:
     from openai import OpenAI
 
@@ -298,8 +341,11 @@ def call_friendli(
         "model": model,
         "messages": messages,
         "temperature": 0,
+        "top_p": 1,
         "max_tokens": max_tokens,
     }
+    if seed is not None:
+        request_kwargs["seed"] = seed
 
     log("Calling Friendli chat.completions")
     try:
@@ -309,7 +355,14 @@ def call_friendli(
         )
     except Exception as exc:
         error_text = str(exc).lower()
-        if "response_format" in error_text or "json_object" in error_text:
+        if "seed" in error_text and "seed" in request_kwargs:
+            log("seed parameter unsupported, retrying without seed", level="WARN")
+            request_kwargs.pop("seed", None)
+            response = client.chat.completions.create(
+                **request_kwargs,
+                response_format={"type": "json_object"},
+            )
+        elif "response_format" in error_text or "json_object" in error_text:
             log("response_format=json_object unsupported, retrying without it", level="WARN")
             response = client.chat.completions.create(**request_kwargs)
         else:
@@ -396,7 +449,37 @@ def verify_friendli_endpoint(token: str, base_url: str, model: str) -> None:
 
 def write_json(path: Path, payload: Dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+
+
+def build_canonical_debug(
+    *,
+    vlm_model: str,
+    vlm_base_url: str,
+    prompt_version_vlm: str,
+    prompt_version_ocr: str,
+    ocr_parse_ok: bool,
+    ocr_error: str | None,
+    sent_ocr_token_count: int,
+    used_ocr_token_count: int,
+    evidence_snippet: List[str],
+) -> Dict[str, Any]:
+    return {
+        "vlm_provider": "friendli",
+        "vlm_model": vlm_model,
+        "vlm_base_url": vlm_base_url,
+        "ocr_engine": "gutenocr",
+        "prompt_version_vlm": prompt_version_vlm,
+        "prompt_version_ocr": prompt_version_ocr,
+        "ocr_parse_ok": bool(ocr_parse_ok),
+        "ocr_error": ocr_error,
+        "sent_ocr_token_count": int(sent_ocr_token_count),
+        "used_ocr_token_count": int(used_ocr_token_count),
+        "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+        "evidence_snippet": evidence_snippet[:10],
+        "validation_errors": [],
+        "model": vlm_model,
+    }
 
 
 def main() -> int:
@@ -415,9 +498,20 @@ def main() -> int:
     ocr_max_new_tokens = int(os.getenv("OCR_MAX_NEW_TOKENS", "4096"))
     ocr_max_items = int(os.getenv("OCR_MAX_ITEMS", "250"))
     max_tokens = int(os.getenv("MAX_TOKENS", "1500"))
-    ocr_prompt = build_ocr_prompt(max_items=ocr_max_items)
+    prompt_version_vlm = os.getenv("PROMPT_VERSION_VLM", "vlm_prompt_v1").strip() or "vlm_prompt_v1"
+    prompt_version_ocr = os.getenv("PROMPT_VERSION_OCR", "ocr_prompt_v1").strip() or "ocr_prompt_v1"
+    friendli_seed_raw = os.getenv("FRIENDLI_SEED", "").strip()
+    friendli_seed = int(friendli_seed_raw) if friendli_seed_raw.lstrip("-").isdigit() else None
+    ocr_meta = {
+        "model_name": ocr_model_id,
+        "max_new_tokens": ocr_max_new_tokens,
+        "max_items": ocr_max_items,
+        "temperature": 0,
+        "top_p": 1,
+        "prompt_version_ocr": prompt_version_ocr,
+    }
 
-    ocr_result: Dict[str, Any] = build_ocr_result(model_id=ocr_model_id, tokens=[], prompt=ocr_prompt)
+    ocr_result: Dict[str, Any] = build_ocr_result(model_id=ocr_model_id, tokens=[], ocr_meta=ocr_meta)
 
     try:
         if not image_path.exists():
@@ -431,11 +525,18 @@ def main() -> int:
                 ocr_result = load_ocr_json(
                     Path(args.ocr_json).expanduser().resolve(),
                     model_id=ocr_model_id,
-                    prompt=ocr_prompt,
                     max_items=ocr_max_items,
+                    max_new_tokens=ocr_max_new_tokens,
+                    prompt_version_ocr=prompt_version_ocr,
                 )
             else:
-                ocr_result = build_ocr_result(model_id=ocr_model_id, tokens=[], prompt=ocr_prompt, parse_error="skipped")
+                ocr_result = build_ocr_result(
+                    model_id=ocr_model_id,
+                    tokens=[],
+                    ocr_meta=ocr_meta,
+                    parse_error="skipped",
+                    parse_strategy_override="skip",
+                )
         else:
             import torch
 
@@ -447,6 +548,7 @@ def main() -> int:
                 model_id=ocr_model_id,
                 max_new_tokens=ocr_max_new_tokens,
                 max_items=ocr_max_items,
+                prompt_version_ocr=prompt_version_ocr,
             )
         write_json(ocr_out_path, ocr_result)
         log(f"Saved OCR intermediate: {ocr_out_path}")
@@ -454,12 +556,27 @@ def main() -> int:
         ocr_tokens = ocr_result.get("tokens", [])
         ocr_error = ocr_result.get("error")
         ocr_parse_ok = ocr_error is None and isinstance(ocr_tokens, list) and len(ocr_tokens) > 0
+        sent_ocr_token_count = len(ocr_tokens) if isinstance(ocr_tokens, list) else 0
+        evidence_snippet = build_evidence_snippet(ocr_tokens if isinstance(ocr_tokens, list) else [], max_items=10)
 
         if not ocr_parse_ok and not args.allow_vlm_without_ocr:
             analysis = build_hard_abstain_result(
                 reason=ocr_error,
-                debug_meta={"model": friendli_model},
+                debug_meta=build_canonical_debug(
+                    vlm_model=friendli_model,
+                    vlm_base_url=friendli_base_url,
+                    prompt_version_vlm=prompt_version_vlm,
+                    prompt_version_ocr=prompt_version_ocr,
+                    ocr_parse_ok=ocr_parse_ok,
+                    ocr_error=ocr_error,
+                    sent_ocr_token_count=sent_ocr_token_count,
+                    used_ocr_token_count=0,
+                    evidence_snippet=evidence_snippet,
+                ),
             )
+            analysis, validation_errors = normalize_and_validate_result(analysis)
+            analysis.setdefault("debug", {})["validation_errors"] = validation_errors
+            analysis["debug"]["model"] = analysis["debug"].get("vlm_model")
             final_payload = {
                 "status": "ok",
                 "image": str(image_path),
@@ -490,23 +607,38 @@ def main() -> int:
             max_tokens=max_tokens,
             image_data_url=image_data_url,
             user_prompt=prompt,
+            seed=friendli_seed,
         )
 
-        analysis = sanitize_model_result(analysis)
-        debug = analysis.setdefault("debug", {})
-        debug.setdefault("used_ocr_token_count", len(ocr_result.get("tokens", [])))
-        debug.setdefault("model", friendli_model)
-        debug["ocr_parse_ok"] = ocr_parse_ok
-        if not ocr_parse_ok:
-            debug["ocr_error"] = ocr_error
-            if args.allow_vlm_without_ocr:
-                debug["warning"] = "UNSAFE_NO_OCR_GROUNDING"
-        analysis["debug"] = debug
-        analysis, _validation_errors = validate_and_enforce_grounding(
-            analysis,
-            sent_ocr_tokens=ocr_result.get("tokens", []),
+        model_debug = analysis.get("debug")
+        model_debug = model_debug if isinstance(model_debug, dict) else {}
+        used_raw = model_debug.get("used_ocr_token_count", sent_ocr_token_count)
+        if isinstance(used_raw, str) and used_raw.strip().lstrip("-").isdigit():
+            used_ocr_token_count = int(used_raw.strip())
+        elif isinstance(used_raw, (int, float)):
+            used_ocr_token_count = int(used_raw)
+        else:
+            used_ocr_token_count = sent_ocr_token_count
+
+        canonical_debug = build_canonical_debug(
+            vlm_model=friendli_model,
+            vlm_base_url=friendli_base_url,
+            prompt_version_vlm=prompt_version_vlm,
+            prompt_version_ocr=prompt_version_ocr,
             ocr_parse_ok=ocr_parse_ok,
+            ocr_error=ocr_error,
+            sent_ocr_token_count=sent_ocr_token_count,
+            used_ocr_token_count=used_ocr_token_count,
+            evidence_snippet=evidence_snippet,
         )
+        merged_debug = dict(model_debug)
+        merged_debug.update(canonical_debug)
+        if not ocr_parse_ok and args.allow_vlm_without_ocr:
+            merged_debug["warning"] = "UNSAFE_NO_OCR_GROUNDING"
+        analysis["debug"] = merged_debug
+        analysis, validation_errors = normalize_and_validate_result(analysis)
+        analysis.setdefault("debug", {})["validation_errors"] = validation_errors
+        analysis["debug"]["model"] = analysis["debug"].get("vlm_model")
 
         final_payload = {
             "status": "ok",

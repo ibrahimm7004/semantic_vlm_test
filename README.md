@@ -11,6 +11,26 @@ Local OCR + semantic extraction pipeline for trading-chart images.
    - final result JSON to `--out` (or next to image if omitted)
    - intermediate OCR output to `ocr_tokens.json` beside the output file
 
+## Per-Image Diagnostics
+
+`ocr_tokens.json` now includes high-signal OCR diagnostics:
+- `raw_len_chars`, `raw_head`, `raw_tail`
+- `parse_strategy_used` (`jsonl` | `array` | `salvage` | `fail` | `skip`)
+- `ended_with_sentinel`, `complete_lines_parsed`, `salvaged_partial`
+- `token_count_total`, `token_count_numeric_like`, `bbox_present_rate`
+- `ocr_meta` (`model_name`, `max_new_tokens`, `max_items`, `temperature`, `top_p`, `prompt_version_ocr`)
+
+Use these first when OCR fails: check `parse_strategy_used`, `ended_with_sentinel`, and `raw_tail`.
+
+`result.json` debug now includes grounding and request metadata:
+- `sent_ocr_token_count` vs `used_ocr_token_count`
+- `grounding_policy`
+- `vlm_provider`, `vlm_model`, `vlm_base_url`
+- `ocr_engine`, `ocr_parse_ok`, `ocr_error`
+- `prompt_version_vlm`, `prompt_version_ocr`
+- `validation_errors`
+- `evidence_snippet` (small OCR token-text sample)
+
 ## Quickstart (Windows, Python 3.10+)
 
 ```powershell
@@ -54,6 +74,10 @@ python batch_run.py --images-dir test-images --out-dir out
 
 Each image gets its own output folder under `out/` (for example `out/01_chart_31/`) containing `result.json` and `ocr_tokens.json`. A run summary is written to `out/batch_summary.json`.
 
+`out/batch_summary.json` now separates:
+- `run_health`: total/ok/failed, `ok_rate`, missing/invalid result counts.
+- `quality`: `ocr_parse_ok_rate`, `nonempty_token_rate`, `jsonl_sentinel_rate`, `salvage_rate`, `parse_strategy_counts`, token count stats (`sent_ocr_token_count_stats`, `used_ocr_token_count_stats`, `token_count_numeric_like_stats`), `abstain_rate`, `schema_valid_rate`, `trade_plan_consistency_rate`, and `abstain_reason_counts`.
+
 ## Dedicated endpoint config
 
 ```env
@@ -72,6 +96,16 @@ On Dedicated, `FRIENDLI_MODEL` must be the endpoint id. If you redeploy and the 
 - `OCR_MAX_NEW_TOKENS` (default: `4096`) for local OCR generation length/speed
 - `OCR_MAX_ITEMS` (default: `250`) cap for OCR tokens requested in JSONL output
 - `MAX_TOKENS` (default: `1500`)
+- `PROMPT_VERSION_VLM` (default: `vlm_prompt_v1`) appears in output debug metadata
+- `PROMPT_VERSION_OCR` (default: `ocr_prompt_v1`) appears in output debug metadata
+- `FRIENDLI_SEED` (optional) if Friendli endpoint supports seeded deterministic decoding
+
+## Determinism
+
+- VLM request is sent with `temperature=0` and `top_p=1`.
+- `FRIENDLI_SEED` is passed only if set.
+- Output JSON files are written with stable key ordering.
+- Debug metadata includes `prompt_version_vlm` and `prompt_version_ocr` for reproducible comparisons.
 
 ## Troubleshooting
 

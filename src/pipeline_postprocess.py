@@ -79,7 +79,7 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
             "tokens": array_tokens,
             "ocr_parse_ok": True,
             "ocr_error": None,
-            "parse_strategy_used": "array_json",
+            "parse_strategy_used": "array",
             "ended_with_sentinel": ended_with_sentinel,
             "complete_lines_parsed": 0,
             "salvaged_partial": False,
@@ -92,7 +92,7 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
             "tokens": salvage_tokens,
             "ocr_parse_ok": True,
             "ocr_error": None,
-            "parse_strategy_used": "salvage_objects",
+            "parse_strategy_used": "salvage",
             "ended_with_sentinel": ended_with_sentinel,
             "complete_lines_parsed": 0,
             "salvaged_partial": True,
@@ -102,10 +102,83 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
         "tokens": [],
         "ocr_parse_ok": False,
         "ocr_error": "ocr_parse_failed_jsonl_and_array",
-        "parse_strategy_used": "none",
+        "parse_strategy_used": "fail",
         "ended_with_sentinel": ended_with_sentinel,
         "complete_lines_parsed": 0,
         "salvaged_partial": False,
+    }
+
+
+def is_numeric_like_text(text: str) -> bool:
+    candidate = (text or "").strip().replace(",", "")
+    if candidate.startswith("$"):
+        candidate = candidate[1:]
+    return bool(re.fullmatch(r"-?\d+(?:\.\d+)?", candidate))
+
+
+def is_valid_bbox(value: Any) -> bool:
+    if not isinstance(value, list) or len(value) != 4:
+        return False
+    for item in value:
+        if not isinstance(item, int) or item < 0:
+            return False
+    return True
+
+
+def build_evidence_snippet(tokens: List[Dict[str, Any]], max_items: int = 10) -> List[str]:
+    token_texts = [str(t.get("text", "")).strip() for t in tokens if isinstance(t, dict)]
+    token_texts = [t for t in token_texts if t]
+    numeric_first = [t for t in token_texts if is_numeric_like_text(t)]
+    if numeric_first:
+        return numeric_first[:max_items]
+    return token_texts[:max_items]
+
+
+def build_ocr_diagnostics(
+    *,
+    raw_text: str,
+    tokens: List[Dict[str, Any]],
+    parse_meta: Dict[str, Any] | None,
+    ocr_meta: Dict[str, Any],
+    parse_strategy_override: str | None = None,
+    head_tail_chars: int = 500,
+) -> Dict[str, Any]:
+    safe_raw = raw_text or ""
+    safe_tokens = tokens if isinstance(tokens, list) else []
+    strategy = parse_strategy_override
+    if not strategy:
+        strategy = str((parse_meta or {}).get("parse_strategy_used", "fail"))
+
+    total = len(safe_tokens)
+    numeric_like = 0
+    bbox_valid = 0
+    for token in safe_tokens:
+        if not isinstance(token, dict):
+            continue
+        if is_numeric_like_text(str(token.get("text", ""))):
+            numeric_like += 1
+        if is_valid_bbox(token.get("bbox")):
+            bbox_valid += 1
+
+    return {
+        "raw_len_chars": len(safe_raw),
+        "raw_head": safe_raw[:head_tail_chars],
+        "raw_tail": safe_raw[-head_tail_chars:] if safe_raw else "",
+        "parse_strategy_used": strategy,
+        "ended_with_sentinel": bool((parse_meta or {}).get("ended_with_sentinel", False)),
+        "complete_lines_parsed": int((parse_meta or {}).get("complete_lines_parsed", 0)),
+        "salvaged_partial": bool((parse_meta or {}).get("salvaged_partial", False)),
+        "token_count_total": total,
+        "token_count_numeric_like": numeric_like,
+        "bbox_present_rate": (bbox_valid / total) if total else 0.0,
+        "ocr_meta": {
+            "model_name": str(ocr_meta.get("model_name", "")),
+            "max_new_tokens": int(ocr_meta.get("max_new_tokens", 0)),
+            "max_items": int(ocr_meta.get("max_items", 0)),
+            "temperature": ocr_meta.get("temperature"),
+            "top_p": ocr_meta.get("top_p"),
+            "prompt_version_ocr": str(ocr_meta.get("prompt_version_ocr", "")),
+        },
     }
 
 

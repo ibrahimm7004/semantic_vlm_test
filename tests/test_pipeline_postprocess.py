@@ -1,4 +1,9 @@
-from src.pipeline_postprocess import parse_ocr_output, sanitize_model_result, validate_and_enforce_grounding
+from src.pipeline_postprocess import (
+    build_ocr_diagnostics,
+    parse_ocr_output,
+    sanitize_model_result,
+    validate_and_enforce_grounding,
+)
 
 
 def test_parse_ocr_output_jsonl_metadata() -> None:
@@ -20,9 +25,72 @@ def test_parse_ocr_output_salvage_metadata() -> None:
     raw = '[{"text":"A","bbox":[1,2,3,4]},{"text":"B","bbox":[5,6,7,8]},{"text":"BROKEN","bbox":[9,10'
     parsed = parse_ocr_output(raw)
     assert parsed["ocr_parse_ok"] is True
-    assert parsed["parse_strategy_used"] == "salvage_objects"
+    assert parsed["parse_strategy_used"] == "salvage"
     assert parsed["salvaged_partial"] is True
     assert len(parsed["tokens"]) == 2
+
+
+def test_parse_ocr_output_array_and_fail_strategies() -> None:
+    array_raw = '[{"t":"100","b":[1,2,3,4]}]'
+    array_parsed = parse_ocr_output(array_raw)
+    assert array_parsed["parse_strategy_used"] == "array"
+
+    fail_raw = '{"oops": true'
+    fail_parsed = parse_ocr_output(fail_raw)
+    assert fail_parsed["parse_strategy_used"] == "fail"
+
+
+def test_ocr_diagnostics_counts_and_truncation_flags() -> None:
+    raw = '\n'.join([
+        '{"t":"$1,234.5","b":[1,2,3,4]}',
+        '{"t":"ENTRY","b":[5,6,7,8]}',
+        "__END__",
+    ])
+    parse_meta = parse_ocr_output(raw)
+    tokens = [{"text": "1234.5", "bbox": [1, 2, 3, 4]}, {"text": "ENTRY", "bbox": [5, 6, 7, 8]}]
+    diagnostics = build_ocr_diagnostics(
+        raw_text=raw,
+        tokens=tokens,
+        parse_meta=parse_meta,
+        ocr_meta={
+            "model_name": "rootsautomation/GutenOCR-3B",
+            "max_new_tokens": 4096,
+            "max_items": 250,
+            "temperature": 0,
+            "top_p": 1,
+            "prompt_version_ocr": "ocr_prompt_v1",
+        },
+    )
+    assert diagnostics["ended_with_sentinel"] is True
+    assert diagnostics["complete_lines_parsed"] == 2
+    assert diagnostics["token_count_total"] == 2
+    assert diagnostics["token_count_numeric_like"] == 1
+    assert diagnostics["bbox_present_rate"] == 1.0
+
+
+def test_ocr_diagnostics_jsonl_truncated_without_sentinel() -> None:
+    raw = '\n'.join([
+        '{"t":"100","b":[1,2,3,4]}',
+        '{"t":"200","b":[5,6,7,8]}',
+        '{"t":"BROKEN","b":[9,10',
+    ])
+    parse_meta = parse_ocr_output(raw)
+    diagnostics = build_ocr_diagnostics(
+        raw_text=raw,
+        tokens=[{"text": "100", "bbox": [1, 2, 3, 4]}, {"text": "200", "bbox": [5, 6, 7, 8]}],
+        parse_meta=parse_meta,
+        ocr_meta={
+            "model_name": "rootsautomation/GutenOCR-3B",
+            "max_new_tokens": 4096,
+            "max_items": 250,
+            "temperature": 0,
+            "top_p": 1,
+            "prompt_version_ocr": "ocr_prompt_v1",
+        },
+    )
+    assert diagnostics["parse_strategy_used"] == "jsonl"
+    assert diagnostics["ended_with_sentinel"] is False
+    assert diagnostics["complete_lines_parsed"] > 0
 
 
 def test_validate_trade_plan_consistency_invalidation() -> None:
