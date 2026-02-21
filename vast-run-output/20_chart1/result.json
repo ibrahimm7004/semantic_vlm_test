@@ -1,0 +1,66 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart1.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [
+      "trade_plan_inconsistent"
+    ],
+    "debug": {
+      "evidence_snippet": [
+        "525.0",
+        "500.0",
+        "475.0",
+        "450.0",
+        "425.0",
+        "400.0",
+        "375.0",
+        "350.0",
+        "325.0",
+        "300.0"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 27,
+      "used_ocr_token_count": 10,
+      "validation_errors": [
+        "trade_plan_inconsistent"
+      ],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.8,
+      "evidence_keywords": [
+        "UpTrend",
+        "Breakout",
+        "Demand Zone"
+      ],
+      "label": "projection_path"
+    },
+    "levels": {
+      "resistances": [],
+      "supports": [],
+      "zones": [
+        {
+          "label": "High",
+          "price": 145.1
+        }
+      ]
+    },
+    "notes": "The chart shows a bearish trend with a potential breakout at the Demand Zone. The UpTrend line suggests a potential continuation of the downtrend.",
+    "projection": {
+      "direction": "down",
+      "targets": [],
+      "waypoints": []
+    },
+    "trade_plan": null
+  },
+  "status": "ok"
+}

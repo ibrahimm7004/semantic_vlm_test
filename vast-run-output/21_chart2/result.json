@@ -1,0 +1,41 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart2.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [
+      "ocr_parse_failed",
+      "no_ocr_grounding"
+    ],
+    "debug": {
+      "evidence_snippet": [],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": "ocr_parse_failed_jsonl_and_array",
+      "ocr_parse_ok": false,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 0,
+      "used_ocr_token_count": 0,
+      "validation_errors": [],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.1,
+      "evidence_keywords": [],
+      "label": "unknown_low_quality"
+    },
+    "levels": {
+      "resistances": [],
+      "supports": [],
+      "zones": []
+    },
+    "notes": "Abstained because OCR grounding is unavailable.",
+    "projection": null,
+    "trade_plan": null
+  },
+  "status": "ok"
+}

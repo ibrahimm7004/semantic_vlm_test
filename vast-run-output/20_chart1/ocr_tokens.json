@@ -1,0 +1,133 @@
+{
+  "bbox_present_rate": 0.0,
+  "complete_lines_parsed": 0,
+  "ended_with_sentinel": false,
+  "error": null,
+  "model": "rootsautomation/GutenOCR-3B",
+  "ocr_meta": {
+    "max_items": 250,
+    "max_new_tokens": 4096,
+    "model_name": "rootsautomation/GutenOCR-3B",
+    "prompt_version_ocr": "ocr_prompt_v1",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "parse_strategy_used": "array_strings",
+  "raw_head": "[\"LLuciano_BTC created with TradingView.com, Feb 11, 2026 15:29 UTC+\", \"TAO / TetherUS . 1D . Binance 0154.6 H154.8 L145.1 C146.1 -8.4 (-5.44%)\", \"High 539.4\", \"525.0\", \"500.0\", \"475.0\", \"450.0\", \"UpTrend\", \"425.0\", \"400.0\", \"375.0\", \"350.0\", \"325.0\", \"Breakout\", \"300.0\", \"275.0\", \"250.0\", \"Breakout\", \"225.0\", \"200.0\", \"Demand Zone\", \"175.0\", \"TAOUSD$\", \"146.1\", \"12:30:05\", \"Low\", \"140.0\"]",
+  "raw_len_chars": 392,
+  "raw_tail": "[\"LLuciano_BTC created with TradingView.com, Feb 11, 2026 15:29 UTC+\", \"TAO / TetherUS . 1D . Binance 0154.6 H154.8 L145.1 C146.1 -8.4 (-5.44%)\", \"High 539.4\", \"525.0\", \"500.0\", \"475.0\", \"450.0\", \"UpTrend\", \"425.0\", \"400.0\", \"375.0\", \"350.0\", \"325.0\", \"Breakout\", \"300.0\", \"275.0\", \"250.0\", \"Breakout\", \"225.0\", \"200.0\", \"Demand Zone\", \"175.0\", \"TAOUSD$\", \"146.1\", \"12:30:05\", \"Low\", \"140.0\"]",
+  "raw_text": "[\"LLuciano_BTC created with TradingView.com, Feb 11, 2026 15:29 UTC+\", \"TAO / TetherUS . 1D . Binance 0154.6 H154.8 L145.1 C146.1 -8.4 (-5.44%)\", \"High 539.4\", \"525.0\", \"500.0\", \"475.0\", \"450.0\", \"UpTrend\", \"425.0\", \"400.0\", \"375.0\", \"350.0\", \"325.0\", \"Breakout\", \"300.0\", \"275.0\", \"250.0\", \"Breakout\", \"225.0\", \"200.0\", \"Demand Zone\", \"175.0\", \"TAOUSD$\", \"146.1\", \"12:30:05\", \"Low\", \"140.0\"]",
+  "salvaged_partial": false,
+  "token_count_numeric_like": 17,
+  "token_count_total": 27,
+  "tokens": [
+    {
+      "bbox": null,
+      "text": "LLuciano_BTC created with TradingView.com, Feb 11, 2026 15:29 UTC+"
+    },
+    {
+      "bbox": null,
+      "text": "TAO / TetherUS . 1D . Binance 0154.6 H154.8 L145.1 C146.1 -8.4 (-5.44%)"
+    },
+    {
+      "bbox": null,
+      "text": "High 539.4"
+    },
+    {
+      "bbox": null,
+      "text": "525.0"
+    },
+    {
+      "bbox": null,
+      "text": "500.0"
+    },
+    {
+      "bbox": null,
+      "text": "475.0"
+    },
+    {
+      "bbox": null,
+      "text": "450.0"
+    },
+    {
+      "bbox": null,
+      "text": "UpTrend"
+    },
+    {
+      "bbox": null,
+      "text": "425.0"
+    },
+    {
+      "bbox": null,
+      "text": "400.0"
+    },
+    {
+      "bbox": null,
+      "text": "375.0"
+    },
+    {
+      "bbox": null,
+      "text": "350.0"
+    },
+    {
+      "bbox": null,
+      "text": "325.0"
+    },
+    {
+      "bbox": null,
+      "text": "Breakout"
+    },
+    {
+      "bbox": null,
+      "text": "300.0"
+    },
+    {
+      "bbox": null,
+      "text": "275.0"
+    },
+    {
+      "bbox": null,
+      "text": "250.0"
+    },
+    {
+      "bbox": null,
+      "text": "Breakout"
+    },
+    {
+      "bbox": null,
+      "text": "225.0"
+    },
+    {
+      "bbox": null,
+      "text": "200.0"
+    },
+    {
+      "bbox": null,
+      "text": "Demand Zone"
+    },
+    {
+      "bbox": null,
+      "text": "175.0"
+    },
+    {
+      "bbox": null,
+      "text": "TAOUSD$"
+    },
+    {
+      "bbox": null,
+      "text": "146.1"
+    },
+    {
+      "bbox": null,
+      "text": "12:30:05"
+    },
+    {
+      "bbox": null,
+      "text": "Low"
+    },
+    {
+      "bbox": null,
+      "text": "140.0"
+    }
+  ]
+}

@@ -10,6 +10,8 @@ Local OCR + semantic extraction pipeline for trading-chart images.
      - JSONL of `{t,b}` lines ending with `__END__`
      - JSON array of `{t,b}` objects
      - JSON array of strings (bbox unavailable)
+     - JSON array of bbox-only arrays (`[[x1,y1,x2,y2], ...]`) (parsed as no-text evidence)
+     - Bracketed freeform comma list fallback (best-effort text tokenization)
 2. Sends the original image (as base64 data URL) and OCR JSON to Qwen via Friendli OpenAI-compatible API.
 3. Saves:
    - final result JSON to `--out` (or next to image if omitted)
@@ -20,8 +22,10 @@ Local OCR + semantic extraction pipeline for trading-chart images.
 `ocr_tokens.json` now includes high-signal OCR diagnostics:
 - `raw_len_chars`, `raw_head`, `raw_tail`
 - `parse_strategy_used` (`jsonl` | `array` | `array_strings` | `salvage` | `fail` | `skip`)
+- `parse_strategy_used` may also be `array_bbox_only`, `array_bbox_only_salvage`, or `bracket_list_fallback`
 - `ended_with_sentinel`, `complete_lines_parsed`, `salvaged_partial`
 - `token_count_total`, `token_count_numeric_like`, `bbox_present_rate`
+- `ocr_has_text` indicates whether OCR included token text evidence (bbox-only modes set this `false`)
 - `ocr_meta` (`model_name`, `max_new_tokens`, `max_items`, `temperature`, `top_p`, `prompt_version_ocr`)
 
 Use these first when OCR fails: check `parse_strategy_used`, `ended_with_sentinel`, and `raw_tail`.
@@ -106,7 +110,7 @@ On Dedicated, `FRIENDLI_MODEL` must be the endpoint id. If you redeploy and the 
 - `FRIENDLI_MODEL` (default: `depemikqp6eh783`)
 - `OCR_MODEL_ID` (default: `rootsautomation/GutenOCR-3B`)
 - `OCR_MAX_NEW_TOKENS` (default: `4096`) for local OCR generation length/speed
-- `OCR_MAX_ITEMS` (default: `250`) cap for OCR tokens requested in JSONL output
+- `OCR_MAX_ITEMS` (default: `150`) cap for OCR tokens requested in JSONL output
 - `MAX_TOKENS` (default: `1500`)
 - `PROMPT_VERSION_VLM` (default: `vlm_prompt_v1`) appears in output debug metadata
 - `PROMPT_VERSION_OCR` (default: `ocr_prompt_v1`) appears in output debug metadata
@@ -118,6 +122,8 @@ On Dedicated, `FRIENDLI_MODEL` must be the endpoint id. If you redeploy and the 
 - `FRIENDLI_SEED` is passed only if set.
 - Output JSON files are written with stable key ordering.
 - Debug metadata includes `prompt_version_vlm` and `prompt_version_ocr` for reproducible comparisons.
+- Numeric outputs are enforced as OCR-grounded in code: values are kept only when matched to sent OCR token text; otherwise affected subtrees are nulled/dropped with `not_ocr_grounded:*` abstain reasons.
+- Bbox-only OCR outputs are parsed (not treated as parse failure) but still enforced as ungrounded due to missing text evidence.
 
 ## Troubleshooting
 

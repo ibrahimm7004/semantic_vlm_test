@@ -30,7 +30,7 @@ try:
         normalize_ocr_tokens_for_output,
         parse_ocr_output,
     )
-    from .validate import normalize_and_validate_result
+    from .validate import canonicalize_ocr_tokens, enforce_numeric_grounding, normalize_and_validate_result
     from .preflight import assert_torch_healthy, get_env_report
 except ImportError:
     from utils import detect_friendli_mode, image_to_data_url, is_probable_endpoint_id, log, safe_json_parse
@@ -42,7 +42,7 @@ except ImportError:
         normalize_ocr_tokens_for_output,
         parse_ocr_output,
     )
-    from validate import normalize_and_validate_result
+    from validate import canonicalize_ocr_tokens, enforce_numeric_grounding, normalize_and_validate_result
     from preflight import assert_torch_healthy, get_env_report
 
 
@@ -168,8 +168,10 @@ def load_ocr_json(
         )
         return result
 
-    tokens, parse_error = normalize_ocr_tokens_for_output(parsed, max_items=max_items)
     parse_meta = parse_ocr_output(raw_text, max_items=max_items) if raw_text else None
+    compact_tokens = parse_meta.get("tokens", []) if isinstance(parse_meta, dict) else []
+    tokens = compact_tokens_to_output_tokens(compact_tokens)
+    parse_error = parse_meta.get("ocr_error") if isinstance(parse_meta, dict) else "OCR parse failed."
     return build_ocr_result(
         model_id=model_id,
         tokens=tokens,
@@ -496,6 +498,8 @@ def build_canonical_debug(
     prompt_version_ocr: str,
     ocr_parse_ok: bool,
     ocr_error: str | None,
+    ocr_has_text: bool,
+    parse_strategy_used: str,
     sent_ocr_token_count: int,
     used_ocr_token_count: int,
     evidence_snippet: List[str],
@@ -509,9 +513,13 @@ def build_canonical_debug(
         "prompt_version_ocr": prompt_version_ocr,
         "ocr_parse_ok": bool(ocr_parse_ok),
         "ocr_error": ocr_error,
+        "ocr_has_text": bool(ocr_has_text),
+        "parse_strategy_used": parse_strategy_used,
         "sent_ocr_token_count": int(sent_ocr_token_count),
         "used_ocr_token_count": int(used_ocr_token_count),
         "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+        "grounding_matches": {},
+        "ungrounded_numeric_attempts_count": 0,
         "evidence_snippet": evidence_snippet[:10],
         "validation_errors": [],
         "model": vlm_model,
@@ -533,7 +541,7 @@ def main() -> int:
     friendli_model = os.getenv("FRIENDLI_MODEL", "depemikqp6eh783").strip()
     ocr_model_id = os.getenv("OCR_MODEL_ID", "rootsautomation/GutenOCR-3B").strip()
     ocr_max_new_tokens = int(os.getenv("OCR_MAX_NEW_TOKENS", "4096"))
-    ocr_max_items = int(os.getenv("OCR_MAX_ITEMS", "250"))
+    ocr_max_items = int(os.getenv("OCR_MAX_ITEMS", "150"))
     max_tokens = int(os.getenv("MAX_TOKENS", "1500"))
     prompt_version_vlm = os.getenv("PROMPT_VERSION_VLM", "vlm_prompt_v1").strip() or "vlm_prompt_v1"
     prompt_version_ocr = os.getenv("PROMPT_VERSION_OCR", "ocr_prompt_v1").strip() or "ocr_prompt_v1"
@@ -594,9 +602,12 @@ def main() -> int:
 
         ocr_tokens = ocr_result.get("tokens", [])
         ocr_error = ocr_result.get("error")
+        parse_strategy_used = str(ocr_result.get("parse_strategy_used", "fail"))
+        ocr_has_text = bool(ocr_result.get("ocr_has_text", True))
         ocr_parse_ok = ocr_error is None and isinstance(ocr_tokens, list) and len(ocr_tokens) > 0
         sent_ocr_token_count = len(ocr_tokens) if isinstance(ocr_tokens, list) else 0
-        evidence_snippet = build_evidence_snippet(ocr_tokens if isinstance(ocr_tokens, list) else [], max_items=10)
+        canonical_tokens = canonicalize_ocr_tokens(ocr_tokens)
+        evidence_snippet = build_evidence_snippet(canonical_tokens, max_items=10)
 
         if not ocr_parse_ok and not args.allow_vlm_without_ocr:
             analysis = build_hard_abstain_result(
@@ -608,6 +619,8 @@ def main() -> int:
                     prompt_version_ocr=prompt_version_ocr,
                     ocr_parse_ok=ocr_parse_ok,
                     ocr_error=ocr_error,
+                    ocr_has_text=ocr_has_text,
+                    parse_strategy_used=parse_strategy_used,
                     sent_ocr_token_count=sent_ocr_token_count,
                     used_ocr_token_count=0,
                     evidence_snippet=evidence_snippet,
@@ -616,6 +629,10 @@ def main() -> int:
             analysis, validation_errors = normalize_and_validate_result(analysis)
             analysis.setdefault("debug", {})["validation_errors"] = validation_errors
             analysis["debug"]["model"] = analysis["debug"].get("vlm_model")
+            if parse_strategy_used.startswith("array_bbox_only"):
+                reasons = analysis.setdefault("abstain_reasons", [])
+                if "ocr_no_text_bbox_only" not in reasons:
+                    reasons.append("ocr_no_text_bbox_only")
             final_payload = {
                 "status": "ok",
                 "image": str(image_path),
@@ -659,13 +676,6 @@ def main() -> int:
 
         model_debug = analysis.get("debug")
         model_debug = model_debug if isinstance(model_debug, dict) else {}
-        used_raw = model_debug.get("used_ocr_token_count", sent_ocr_token_count)
-        if isinstance(used_raw, str) and used_raw.strip().lstrip("-").isdigit():
-            used_ocr_token_count = int(used_raw.strip())
-        elif isinstance(used_raw, (int, float)):
-            used_ocr_token_count = int(used_raw)
-        else:
-            used_ocr_token_count = sent_ocr_token_count
 
         canonical_debug = build_canonical_debug(
             vlm_model=friendli_model,
@@ -674,8 +684,10 @@ def main() -> int:
             prompt_version_ocr=prompt_version_ocr,
             ocr_parse_ok=ocr_parse_ok,
             ocr_error=ocr_error,
+            ocr_has_text=ocr_has_text,
+            parse_strategy_used=parse_strategy_used,
             sent_ocr_token_count=sent_ocr_token_count,
-            used_ocr_token_count=used_ocr_token_count,
+            used_ocr_token_count=0,
             evidence_snippet=evidence_snippet,
         )
         merged_debug = dict(model_debug)
@@ -684,8 +696,23 @@ def main() -> int:
             merged_debug["warning"] = "UNSAFE_NO_OCR_GROUNDING"
         analysis["debug"] = merged_debug
         analysis, validation_errors = normalize_and_validate_result(analysis)
-        analysis.setdefault("debug", {})["validation_errors"] = validation_errors
+        analysis, grounding_errors = enforce_numeric_grounding(
+            analysis,
+            ocr_tokens=ocr_tokens,
+            ocr_parse_ok=ocr_parse_ok,
+            sent_ocr_token_count=sent_ocr_token_count,
+        )
+        analysis, post_validation_errors = normalize_and_validate_result(analysis)
+        combined_validation_errors = []
+        for err in validation_errors + grounding_errors + post_validation_errors:
+            if err not in combined_validation_errors:
+                combined_validation_errors.append(err)
+        analysis.setdefault("debug", {})["validation_errors"] = combined_validation_errors
         analysis["debug"]["model"] = analysis["debug"].get("vlm_model")
+        if parse_strategy_used.startswith("array_bbox_only"):
+            reasons = analysis.setdefault("abstain_reasons", [])
+            if "ocr_no_text_bbox_only" not in reasons:
+                reasons.append("ocr_no_text_bbox_only")
 
         final_payload = {
             "status": "ok",

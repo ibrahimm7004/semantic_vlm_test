@@ -1,0 +1,76 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart 48.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [],
+    "debug": {
+      "evidence_snippet": [
+        "0.14032",
+        "0.14032",
+        "0.00000",
+        "0.45000",
+        "0.40000",
+        "0.35000",
+        "0.30000",
+        "0.25000",
+        "0.20000",
+        "0.15000"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 31,
+      "used_ocr_token_count": 25,
+      "validation_errors": [],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.8,
+      "evidence_keywords": [
+        "projection",
+        "waypoints",
+        "targets"
+      ],
+      "label": "projection_path"
+    },
+    "levels": {
+      "resistances": [
+        0.14032,
+        0.14952
+      ],
+      "supports": [
+        0.08803,
+        0.09729,
+        0.10181
+      ],
+      "zones": [
+        0.14032
+      ]
+    },
+    "notes": "The chart shows a weekly timeframe with price action, support and resistance levels, and a projection path. The projection path is highlighted with a dotted line and diamond markers.",
+    "projection": {
+      "direction": null,
+      "targets": [
+        0.14032
+      ],
+      "waypoints": [
+        0.14032
+      ]
+    },
+    "trade_plan": {
+      "confidence": 0.5,
+      "entry": null,
+      "side": null,
+      "stop": null,
+      "targets": []
+    }
+  },
+  "status": "ok"
+}

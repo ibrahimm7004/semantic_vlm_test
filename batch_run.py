@@ -86,6 +86,7 @@ def _extract_result_metrics(result_path: Path) -> dict[str, Any]:
         "ocr_parse_ok": False,
         "sent_ocr_token_count": 0,
         "used_ocr_token_count": 0,
+        "ungrounded_numeric_attempts_count": 0,
         "abstain_reasons": [],
         "intent_label": "",
         "validation_errors": ["missing_result"],
@@ -125,6 +126,7 @@ def _extract_result_metrics(result_path: Path) -> dict[str, Any]:
         "ocr_parse_ok": bool(debug.get("ocr_parse_ok", False)),
         "sent_ocr_token_count": _to_int(debug.get("sent_ocr_token_count"), 0),
         "used_ocr_token_count": _to_int(debug.get("used_ocr_token_count"), 0),
+        "ungrounded_numeric_attempts_count": _to_int(debug.get("ungrounded_numeric_attempts_count"), 0),
         "abstain_reasons": abstain_reasons,
         "intent_label": intent_label,
         "validation_errors": validation_errors,
@@ -175,6 +177,7 @@ def _build_quality_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
 
     sent_counts = [float(item["sent_ocr_token_count"]) for item in items]
     used_counts = [float(item["used_ocr_token_count"]) for item in items]
+    ungrounded_attempts = sum(int(item.get("ungrounded_numeric_attempts_count", 0)) for item in items)
     numeric_like_counts = [float(item.get("token_count_numeric_like", 0)) for item in items]
     ocr_ok = sum(1 for item in items if item["ocr_parse_ok"])
     nonempty = sum(1 for item in items if item["sent_ocr_token_count"] > 0)
@@ -223,6 +226,7 @@ def _build_quality_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
             "p50": _percentile(used_counts, 50),
             "p90": _percentile(used_counts, 90),
         },
+        "ungrounded_numeric_attempts_count": int(ungrounded_attempts),
         "token_count_numeric_like_stats": {
             "mean": _mean(numeric_like_counts),
             "p50": _percentile(numeric_like_counts, 50),
@@ -310,6 +314,7 @@ def main() -> int:
             "ocr_parse_ok": extracted["ocr_parse_ok"],
             "sent_ocr_token_count": extracted["sent_ocr_token_count"],
             "used_ocr_token_count": extracted["used_ocr_token_count"],
+            "ungrounded_numeric_attempts_count": extracted["ungrounded_numeric_attempts_count"],
             "parse_strategy_used": ocr_metrics["parse_strategy_used"],
             "ended_with_sentinel": ocr_metrics["ended_with_sentinel"],
             "salvaged_partial": ocr_metrics["salvaged_partial"],

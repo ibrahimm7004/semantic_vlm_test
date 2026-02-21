@@ -1,0 +1,221 @@
+{
+  "bbox_present_rate": 0.0,
+  "complete_lines_parsed": 0,
+  "ended_with_sentinel": false,
+  "error": null,
+  "model": "rootsautomation/GutenOCR-3B",
+  "ocr_meta": {
+    "max_items": 250,
+    "max_new_tokens": 4096,
+    "model_name": "rootsautomation/GutenOCR-3B",
+    "prompt_version_ocr": "ocr_prompt_v1",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "parse_strategy_used": "array_strings",
+  "raw_head": "[\"GabzInvesting created with TradingView.com, Feb 10, 2026 11:25 UTC\", \"RSI\", \"Eos Energy Enterprises, Inc. . 1W . NASDAQ 012.57 H13.36 L12.03 C13.24 +0.93 (+7.55%) Vol20.29M\", \"USD\", \"SuperTrend v6 PRO (Early + Confirmed Alerts)\", \"20.00\", \"19.00\", \"18.00\", \"TIMEFRAME\", \"17.00\", \"STRONG BUY\", \"16.00\", \"SMART MONEY\", \"ACCUMULATION\", \"RESISTANCE\", \"15.00\", \"SuperTrend Cloud - Downtrend\", \"14.00\", \"SuperTrend Cloud - Uptrend\", \"EOSE 13.24\", \"3d 10h\", \"Pre 13.13\", \"SUPPORT\", \"11.00\", \"10.00\", \"9.00",
+  "raw_len_chars": 703,
+  "raw_tail": "(Early + Confirmed Alerts)\", \"20.00\", \"19.00\", \"18.00\", \"TIMEFRAME\", \"17.00\", \"STRONG BUY\", \"16.00\", \"SMART MONEY\", \"ACCUMULATION\", \"RESISTANCE\", \"15.00\", \"SuperTrend Cloud - Downtrend\", \"14.00\", \"SuperTrend Cloud - Uptrend\", \"EOSE 13.24\", \"3d 10h\", \"Pre 13.13\", \"SUPPORT\", \"11.00\", \"10.00\", \"9.00\", \"8.00\", \"7.00\", \"6.00\", \"5.00\", \"4.00\", \"3.00\", \"2.00\", \"RSI Tops and Bottoms\", \"75.00\", \"50.00\", \"25.00\", \"Nov\", \"2025\", \"Mar\", \"May\", \"Jul\", \"Sep\", \"Nov\", \"2026\", \"Mar\", \"May\", \"Jul\", \"TradingView\"]",
+  "raw_text": "[\"GabzInvesting created with TradingView.com, Feb 10, 2026 11:25 UTC\", \"RSI\", \"Eos Energy Enterprises, Inc. . 1W . NASDAQ 012.57 H13.36 L12.03 C13.24 +0.93 (+7.55%) Vol20.29M\", \"USD\", \"SuperTrend v6 PRO (Early + Confirmed Alerts)\", \"20.00\", \"19.00\", \"18.00\", \"TIMEFRAME\", \"17.00\", \"STRONG BUY\", \"16.00\", \"SMART MONEY\", \"ACCUMULATION\", \"RESISTANCE\", \"15.00\", \"SuperTrend Cloud - Downtrend\", \"14.00\", \"SuperTrend Cloud - Uptrend\", \"EOSE 13.24\", \"3d 10h\", \"Pre 13.13\", \"SUPPORT\", \"11.00\", \"10.00\", \"9.00\", \"8.00\", \"7.00\", \"6.00\", \"5.00\", \"4.00\", \"3.00\", \"2.00\", \"RSI Tops and Bottoms\", \"75.00\", \"50.00\", \"25.00\", \"Nov\", \"2025\", \"Mar\", \"May\", \"Jul\", \"Sep\", \"Nov\", \"2026\", \"Mar\", \"May\", \"Jul\", \"TradingView\"]",
+  "salvaged_partial": false,
+  "token_count_numeric_like": 22,
+  "token_count_total": 49,
+  "tokens": [
+    {
+      "bbox": null,
+      "text": "GabzInvesting created with TradingView.com, Feb 10, 2026 11:25 UTC"
+    },
+    {
+      "bbox": null,
+      "text": "RSI"
+    },
+    {
+      "bbox": null,
+      "text": "Eos Energy Enterprises, Inc. . 1W . NASDAQ 012.57 H13.36 L12.03 C13.24 +0.93 (+7.55%) Vol20.29M"
+    },
+    {
+      "bbox": null,
+      "text": "USD"
+    },
+    {
+      "bbox": null,
+      "text": "SuperTrend v6 PRO (Early + Confirmed Alerts)"
+    },
+    {
+      "bbox": null,
+      "text": "20.00"
+    },
+    {
+      "bbox": null,
+      "text": "19.00"
+    },
+    {
+      "bbox": null,
+      "text": "18.00"
+    },
+    {
+      "bbox": null,
+      "text": "TIMEFRAME"
+    },
+    {
+      "bbox": null,
+      "text": "17.00"
+    },
+    {
+      "bbox": null,
+      "text": "STRONG BUY"
+    },
+    {
+      "bbox": null,
+      "text": "16.00"
+    },
+    {
+      "bbox": null,
+      "text": "SMART MONEY"
+    },
+    {
+      "bbox": null,
+      "text": "ACCUMULATION"
+    },
+    {
+      "bbox": null,
+      "text": "RESISTANCE"
+    },
+    {
+      "bbox": null,
+      "text": "15.00"
+    },
+    {
+      "bbox": null,
+      "text": "SuperTrend Cloud - Downtrend"
+    },
+    {
+      "bbox": null,
+      "text": "14.00"
+    },
+    {
+      "bbox": null,
+      "text": "SuperTrend Cloud - Uptrend"
+    },
+    {
+      "bbox": null,
+      "text": "EOSE 13.24"
+    },
+    {
+      "bbox": null,
+      "text": "3d 10h"
+    },
+    {
+      "bbox": null,
+      "text": "Pre 13.13"
+    },
+    {
+      "bbox": null,
+      "text": "SUPPORT"
+    },
+    {
+      "bbox": null,
+      "text": "11.00"
+    },
+    {
+      "bbox": null,
+      "text": "10.00"
+    },
+    {
+      "bbox": null,
+      "text": "9.00"
+    },
+    {
+      "bbox": null,
+      "text": "8.00"
+    },
+    {
+      "bbox": null,
+      "text": "7.00"
+    },
+    {
+      "bbox": null,
+      "text": "6.00"
+    },
+    {
+      "bbox": null,
+      "text": "5.00"
+    },
+    {
+      "bbox": null,
+      "text": "4.00"
+    },
+    {
+      "bbox": null,
+      "text": "3.00"
+    },
+    {
+      "bbox": null,
+      "text": "2.00"
+    },
+    {
+      "bbox": null,
+      "text": "RSI Tops and Bottoms"
+    },
+    {
+      "bbox": null,
+      "text": "75.00"
+    },
+    {
+      "bbox": null,
+      "text": "50.00"
+    },
+    {
+      "bbox": null,
+      "text": "25.00"
+    },
+    {
+      "bbox": null,
+      "text": "Nov"
+    },
+    {
+      "bbox": null,
+      "text": "2025"
+    },
+    {
+      "bbox": null,
+      "text": "Mar"
+    },
+    {
+      "bbox": null,
+      "text": "May"
+    },
+    {
+      "bbox": null,
+      "text": "Jul"
+    },
+    {
+      "bbox": null,
+      "text": "Sep"
+    },
+    {
+      "bbox": null,
+      "text": "Nov"
+    },
+    {
+      "bbox": null,
+      "text": "2026"
+    },
+    {
+      "bbox": null,
+      "text": "Mar"
+    },
+    {
+      "bbox": null,
+      "text": "May"
+    },
+    {
+      "bbox": null,
+      "text": "Jul"
+    },
+    {
+      "bbox": null,
+      "text": "TradingView"
+    }
+  ]
+}

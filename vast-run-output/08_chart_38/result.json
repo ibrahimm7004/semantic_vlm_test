@@ -1,0 +1,58 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart 38.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [],
+    "debug": {
+      "evidence_snippet": [
+        "Crypto Total Market Cap. 5 . 1W . CRYPTOCAP 02.557 H2T 12.05T C2.36T -184.059 (-7.184)"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 1,
+      "used_ocr_token_count": 1,
+      "validation_errors": [],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.8,
+      "evidence_keywords": [
+        "supports",
+        "resistances",
+        "zones"
+      ],
+      "label": "levels_map"
+    },
+    "levels": {
+      "resistances": [
+        4.057,
+        4.571,
+        5.67
+      ],
+      "supports": [],
+      "zones": []
+    },
+    "notes": "The chart shows a long-term view of the crypto total market cap with various levels marked as supports, resistances, and zones.",
+    "projection": {
+      "direction": null,
+      "targets": [],
+      "waypoints": []
+    },
+    "trade_plan": {
+      "confidence": 0.5,
+      "entry": null,
+      "side": null,
+      "stop": null,
+      "targets": []
+    }
+  },
+  "status": "ok"
+}

@@ -32,6 +32,79 @@ def _normalize_single_token(item: Any) -> Dict[str, Any] | None:
     return {"t": text, "b": bbox_nums}
 
 
+def _normalize_bbox_array(item: Any) -> List[int] | None:
+    if not isinstance(item, list) or len(item) != 4:
+        return None
+    try:
+        bbox_nums = [int(round(float(v))) for v in item]
+    except (TypeError, ValueError):
+        return None
+    return bbox_nums
+
+
+def _all_bbox_arrays(items: Any) -> bool:
+    if not isinstance(items, list) or not items:
+        return False
+    return all(_normalize_bbox_array(item) is not None for item in items)
+
+
+def _build_bbox_only_tokens(items: List[Any], max_items: int | None = None) -> List[Dict[str, Any]]:
+    tokens: List[Dict[str, Any]] = []
+    for item in items:
+        bbox = _normalize_bbox_array(item)
+        if bbox is None:
+            continue
+        # Keep empty text so downstream grounding treats this as no text evidence.
+        tokens.append({"t": "", "b": bbox})
+        if max_items is not None and max_items > 0 and len(tokens) >= max_items:
+            break
+    return tokens
+
+
+def _salvage_bbox_arrays(raw_text: str, max_items: int | None = None) -> List[Dict[str, Any]]:
+    pattern = re.compile(
+        r"\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]"
+    )
+    tokens: List[Dict[str, Any]] = []
+    for match in pattern.finditer(raw_text):
+        try:
+            bbox = [int(round(float(match.group(i)))) for i in range(1, 5)]
+        except (TypeError, ValueError):
+            continue
+        tokens.append({"t": "", "b": bbox})
+        if max_items is not None and max_items > 0 and len(tokens) >= max_items:
+            break
+    return tokens
+
+
+def _parse_bracket_list_fallback(raw_text: str, max_items: int | None = None) -> List[Dict[str, Any]]:
+    candidate = raw_text.strip()
+    if not candidate.startswith("[") or "," not in candidate:
+        return []
+    inner = candidate[1:]
+    if inner.endswith("]"):
+        inner = inner[:-1]
+    items = [part.strip() for part in inner.split(",")]
+    tokens: List[Dict[str, Any]] = []
+    for item in items:
+        if not item:
+            continue
+        tokens.append({"t": item, "b": None})
+        if max_items is not None and max_items > 0 and len(tokens) >= max_items:
+            break
+    return tokens
+
+
+def _has_text_evidence(tokens: List[Dict[str, Any]]) -> bool:
+    for token in tokens:
+        if not isinstance(token, dict):
+            continue
+        text = str(token.get("t", "")).strip()
+        if text:
+            return True
+    return False
+
+
 def normalize_ocr_tokens_compact(parsed: Any, max_items: int | None = None) -> Tuple[List[Dict[str, Any]], str | None]:
     """Normalize OCR token arrays into compact token objects: {'t': str, 'b': [x1,y1,x2,y2]}."""
     if not isinstance(parsed, list):
@@ -71,6 +144,7 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
             "tokens": jsonl_tokens,
             "ocr_parse_ok": True,
             "ocr_error": None,
+            "ocr_has_text": _has_text_evidence(jsonl_tokens),
             "parse_strategy_used": "jsonl",
             "ended_with_sentinel": ended_with_sentinel,
             "complete_lines_parsed": len(jsonl_tokens),
@@ -92,11 +166,25 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
                 "tokens": string_tokens,
                 "ocr_parse_ok": True,
                 "ocr_error": None,
+                "ocr_has_text": True,
                 "parse_strategy_used": "array_strings",
                 "ended_with_sentinel": False,
                 "complete_lines_parsed": 0,
                 "salvaged_partial": False,
             }
+
+    if _all_bbox_arrays(parsed):
+        bbox_only_tokens = _build_bbox_only_tokens(parsed, max_items=max_items)
+        return {
+            "tokens": bbox_only_tokens,
+            "ocr_parse_ok": True,
+            "ocr_error": None,
+            "ocr_has_text": False,
+            "parse_strategy_used": "array_bbox_only",
+            "ended_with_sentinel": False,
+            "complete_lines_parsed": 0,
+            "salvaged_partial": False,
+        }
 
     array_tokens, _ = normalize_ocr_tokens_compact(parsed, max_items=max_items)
     if array_tokens:
@@ -104,6 +192,7 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
             "tokens": array_tokens,
             "ocr_parse_ok": True,
             "ocr_error": None,
+            "ocr_has_text": _has_text_evidence(array_tokens),
             "parse_strategy_used": "array",
             "ended_with_sentinel": ended_with_sentinel,
             "complete_lines_parsed": 0,
@@ -117,16 +206,44 @@ def parse_ocr_output(raw_text: str, max_items: int | None = None) -> Dict[str, A
             "tokens": salvage_tokens,
             "ocr_parse_ok": True,
             "ocr_error": None,
+            "ocr_has_text": _has_text_evidence(salvage_tokens),
             "parse_strategy_used": "salvage",
             "ended_with_sentinel": ended_with_sentinel,
             "complete_lines_parsed": 0,
             "salvaged_partial": True,
         }
 
+    bbox_salvage_tokens = _salvage_bbox_arrays(raw_text, max_items=max_items)
+    if bbox_salvage_tokens:
+        return {
+            "tokens": bbox_salvage_tokens,
+            "ocr_parse_ok": True,
+            "ocr_error": None,
+            "ocr_has_text": False,
+            "parse_strategy_used": "array_bbox_only_salvage",
+            "ended_with_sentinel": False,
+            "complete_lines_parsed": 0,
+            "salvaged_partial": True,
+        }
+
+    bracket_tokens = _parse_bracket_list_fallback(raw_text, max_items=max_items)
+    if bracket_tokens:
+        return {
+            "tokens": bracket_tokens,
+            "ocr_parse_ok": True,
+            "ocr_error": None,
+            "ocr_has_text": True,
+            "parse_strategy_used": "bracket_list_fallback",
+            "ended_with_sentinel": False,
+            "complete_lines_parsed": 0,
+            "salvaged_partial": False,
+        }
+
     return {
         "tokens": [],
         "ocr_parse_ok": False,
         "ocr_error": "ocr_parse_failed_jsonl_and_array",
+        "ocr_has_text": False,
         "parse_strategy_used": "fail",
         "ended_with_sentinel": ended_with_sentinel,
         "complete_lines_parsed": 0,
@@ -155,7 +272,7 @@ def build_evidence_snippet(tokens: List[Dict[str, Any]], max_items: int = 10) ->
     for token in tokens:
         if not isinstance(token, dict):
             continue
-        candidate = token.get("t", token.get("text", ""))
+        candidate = token.get("t", "")
         text = str(candidate).strip()
         if text:
             token_texts.append(text)
@@ -197,6 +314,7 @@ def build_ocr_diagnostics(
         "raw_head": safe_raw[:head_tail_chars],
         "raw_tail": safe_raw[-head_tail_chars:] if safe_raw else "",
         "parse_strategy_used": strategy,
+        "ocr_has_text": bool((parse_meta or {}).get("ocr_has_text", total > 0)),
         "ended_with_sentinel": bool((parse_meta or {}).get("ended_with_sentinel", False)),
         "complete_lines_parsed": int((parse_meta or {}).get("complete_lines_parsed", 0)),
         "salvaged_partial": bool((parse_meta or {}).get("salvaged_partial", False)),
@@ -357,12 +475,20 @@ def validate_and_enforce_grounding(
 def build_hard_abstain_result(reason: str | None, debug_meta: Dict[str, Any]) -> Dict[str, Any]:
     """Build a deterministic abstain payload used when OCR grounding is unavailable."""
     reasons: List[str]
+    parse_strategy = str(debug_meta.get("parse_strategy_used", ""))
     if reason == "ocr_tokens_empty":
         reasons = ["ocr_tokens_empty"]
     elif reason == "skipped" or reason:
         reasons = ["ocr_parse_failed"]
     else:
         reasons = ["ocr_tokens_empty"]
+    if parse_strategy.startswith("array_bbox_only") or (isinstance(reason, str) and reason.startswith("array_bbox_only")):
+        reasons.append("ocr_no_text_bbox_only")
+    dedup_reasons: List[str] = []
+    for item in reasons:
+        if item not in dedup_reasons:
+            dedup_reasons.append(item)
+    reasons = dedup_reasons
 
     debug = {
         "used_ocr_token_count": 0,

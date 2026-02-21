@@ -1,0 +1,24 @@
+{
+  "bbox_present_rate": 0.0,
+  "complete_lines_parsed": 0,
+  "ended_with_sentinel": false,
+  "error": "ocr_parse_failed_jsonl_and_array",
+  "model": "rootsautomation/GutenOCR-3B",
+  "ocr_meta": {
+    "max_items": 250,
+    "max_new_tokens": 4096,
+    "model_name": "rootsautomation/GutenOCR-3B",
+    "prompt_version_ocr": "ocr_prompt_v1",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "parse_strategy_used": "fail",
+  "raw_head": "[Ethereum / U.S. Dollar, 1h, COINBASE, USD, Target, 3,868.60, 3,860.00, 3,850.00, Target, 3,840.00, 3,830.00, 3,820.00, Resistance, 3,810.14, 3,800.00, 3,796.23, 15:51, Support, 3,790.00, 3,787.92, 3,780.00, 3,770.00, Target, 3,765.70, 3,760.00, 3,750.00, 3,740.00, Target, 3,731.62, 3,720.00, 3,720.00, 18:30, 4, 06:30, 12:30, 18:30, 5, 06:30, 12:30, 18:30, 6, 06:30, 12:30, 18:30, 7, 06:30, 12:30, 18:30, 7, 06:30, 12:30",
+  "raw_len_chars": 422,
+  "raw_tail": "[Ethereum / U.S. Dollar, 1h, COINBASE, USD, Target, 3,868.60, 3,860.00, 3,850.00, Target, 3,840.00, 3,830.00, 3,820.00, Resistance, 3,810.14, 3,800.00, 3,796.23, 15:51, Support, 3,790.00, 3,787.92, 3,780.00, 3,770.00, Target, 3,765.70, 3,760.00, 3,750.00, 3,740.00, Target, 3,731.62, 3,720.00, 3,720.00, 18:30, 4, 06:30, 12:30, 18:30, 5, 06:30, 12:30, 18:30, 6, 06:30, 12:30, 18:30, 7, 06:30, 12:30, 18:30, 7, 06:30, 12:30",
+  "raw_text": "[Ethereum / U.S. Dollar, 1h, COINBASE, USD, Target, 3,868.60, 3,860.00, 3,850.00, Target, 3,840.00, 3,830.00, 3,820.00, Resistance, 3,810.14, 3,800.00, 3,796.23, 15:51, Support, 3,790.00, 3,787.92, 3,780.00, 3,770.00, Target, 3,765.70, 3,760.00, 3,750.00, 3,740.00, Target, 3,731.62, 3,720.00, 3,720.00, 18:30, 4, 06:30, 12:30, 18:30, 5, 06:30, 12:30, 18:30, 6, 06:30, 12:30, 18:30, 7, 06:30, 12:30, 18:30, 7, 06:30, 12:30",
+  "salvaged_partial": false,
+  "token_count_numeric_like": 0,
+  "token_count_total": 0,
+  "tokens": []
+}

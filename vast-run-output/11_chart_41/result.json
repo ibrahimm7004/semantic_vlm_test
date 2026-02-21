@@ -1,0 +1,84 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart 41.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [],
+    "debug": {
+      "evidence_snippet": [
+        "92.00000",
+        "90.00000",
+        "86.00000",
+        "84.00000",
+        "82.00000",
+        "80.00000",
+        "78.00000",
+        "76.50000",
+        "75.32565",
+        "74.00000"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 48,
+      "used_ocr_token_count": 18,
+      "validation_errors": [],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.8,
+      "evidence_keywords": [
+        "Support zone",
+        "Resistance zone",
+        "Resistance lines",
+        "Monthly Pivot Point"
+      ],
+      "label": "levels_map"
+    },
+    "levels": {
+      "resistances": [
+        92.0,
+        86.0,
+        84.0,
+        82.0,
+        80.0
+      ],
+      "supports": [
+        74.36393,
+        74.0,
+        73.0,
+        72.0,
+        71.0,
+        70.0,
+        69.0,
+        68.0,
+        67.0,
+        66.0,
+        65.0,
+        64.1,
+        63.2
+      ],
+      "zones": []
+    },
+    "notes": "The chart shows a silver price chart with support and resistance levels marked. There are no clear trade plan details or projection paths provided.",
+    "projection": {
+      "direction": null,
+      "targets": [],
+      "waypoints": []
+    },
+    "trade_plan": {
+      "confidence": 0.5,
+      "entry": null,
+      "side": null,
+      "stop": null,
+      "targets": []
+    }
+  },
+  "status": "ok"
+}

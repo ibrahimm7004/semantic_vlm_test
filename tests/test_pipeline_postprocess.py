@@ -47,6 +47,37 @@ def test_parse_ocr_output_array_and_fail_strategies() -> None:
     assert fail_parsed["parse_strategy_used"] == "fail"
 
 
+def test_parse_ocr_output_bbox_only_array_shape() -> None:
+    raw = "[[1,2,3,4],[5,6,7,8]]"
+    parsed = parse_ocr_output(raw)
+    assert parsed["ocr_parse_ok"] is True
+    assert parsed["parse_strategy_used"] == "array_bbox_only"
+    assert parsed["ocr_has_text"] is False
+    assert len(parsed["tokens"]) == 2
+    assert all(token["t"] == "" for token in parsed["tokens"])
+    assert all(isinstance(token["b"], list) and len(token["b"]) == 4 for token in parsed["tokens"])
+
+
+def test_parse_ocr_output_bbox_only_salvage_on_truncated_raw() -> None:
+    raw = "[[1,2,3,4],[5,6,7,8],[9,10"
+    parsed = parse_ocr_output(raw)
+    assert parsed["ocr_parse_ok"] is True
+    assert parsed["parse_strategy_used"] == "array_bbox_only_salvage"
+    assert parsed["ocr_has_text"] is False
+    assert parsed["salvaged_partial"] is True
+    assert len(parsed["tokens"]) == 2
+
+
+def test_parse_ocr_output_bracket_list_fallback() -> None:
+    raw = "[Ethereum / U.S. Dollar, 1h, COINBASE, USD, Target, 3,868.60]"
+    parsed = parse_ocr_output(raw, max_items=10)
+    assert parsed["ocr_parse_ok"] is True
+    assert parsed["parse_strategy_used"] == "bracket_list_fallback"
+    assert parsed["ocr_has_text"] is True
+    assert parsed["tokens"]
+    assert parsed["tokens"][0]["t"].startswith("Ethereum")
+
+
 def test_ocr_diagnostics_counts_and_truncation_flags() -> None:
     raw = '\n'.join([
         '{"t":"$1,234.5","b":[1,2,3,4]}',
@@ -100,6 +131,32 @@ def test_ocr_diagnostics_array_strings_has_no_bbox_rate() -> None:
     assert diagnostics["bbox_present_rate"] == 0.0
     assert diagnostics["token_count_total"] == 3
     assert diagnostics["token_count_numeric_like"] == 1
+
+
+def test_ocr_diagnostics_bbox_only_has_no_text_and_bbox_rate() -> None:
+    raw = "[[1,2,3,4],[5,6,7,8]]"
+    parse_meta = parse_ocr_output(raw)
+    tokens = [
+        {"text": "", "bbox": [1, 2, 3, 4]},
+        {"text": "", "bbox": [5, 6, 7, 8]},
+    ]
+    diagnostics = build_ocr_diagnostics(
+        raw_text=raw,
+        tokens=tokens,
+        parse_meta=parse_meta,
+        ocr_meta={
+            "model_name": "rootsautomation/GutenOCR-3B",
+            "max_new_tokens": 4096,
+            "max_items": 150,
+            "temperature": 0,
+            "top_p": 1,
+            "prompt_version_ocr": "ocr_prompt_v1",
+        },
+    )
+    assert diagnostics["parse_strategy_used"] == "array_bbox_only"
+    assert diagnostics["ocr_has_text"] is False
+    assert diagnostics["bbox_present_rate"] == 1.0
+    assert diagnostics["token_count_numeric_like"] == 0
 
 
 def test_ocr_diagnostics_jsonl_truncated_without_sentinel() -> None:

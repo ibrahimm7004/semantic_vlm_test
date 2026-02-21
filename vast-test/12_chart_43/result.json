@@ -1,0 +1,76 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart 43.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [],
+    "debug": {
+      "evidence_snippet": [
+        "246.30",
+        "219.11",
+        "194.93",
+        "173.41",
+        "154.27",
+        "137.24",
+        "122.09",
+        "108.61",
+        "96.62",
+        "85.96"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 46,
+      "used_ocr_token_count": 22,
+      "validation_errors": [],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.8,
+      "evidence_keywords": [
+        "canal haussier",
+        "série haussière"
+      ],
+      "label": "projection_path"
+    },
+    "levels": {
+      "resistances": [],
+      "supports": [],
+      "zones": []
+    },
+    "notes": "The chart shows an upward trend with a clear channel and Fibonacci retracement levels.",
+    "projection": {
+      "direction": "up",
+      "targets": [],
+      "waypoints": [
+        246.3,
+        219.11,
+        194.93,
+        173.41,
+        154.27,
+        137.24,
+        122.09,
+        108.61,
+        96.62,
+        85.96,
+        76.47,
+        68.03,
+        60.52,
+        53.84,
+        47.89,
+        42.61,
+        37.9,
+        33.72,
+        30.0
+      ]
+    },
+    "trade_plan": null
+  },
+  "status": "ok"
+}

@@ -1,0 +1,149 @@
+{
+  "bbox_present_rate": 0.0,
+  "complete_lines_parsed": 0,
+  "ended_with_sentinel": false,
+  "error": null,
+  "model": "rootsautomation/GutenOCR-3B",
+  "ocr_meta": {
+    "max_items": 250,
+    "max_new_tokens": 4096,
+    "model_name": "rootsautomation/GutenOCR-3B",
+    "prompt_version_ocr": "ocr_prompt_v1",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "parse_strategy_used": "array_strings",
+  "raw_head": "[\"Yoma-15896 published on TradingView.com, Jun 05, 2024 17:42 UTC+1\", \"BTCUSD.T.P 4h, BINANCE\", \"USDT\", \"75,000.0\", \"(73,\", \"72,500.0\", \"71,646.2\", \"03:17:25\", \"70,000.0\", \"(67,\", \"67,500.0\", \"65,000.0\", \"62,500.0\", \"(60,\", \"60,000.0\", \"57,695.0\", \"55,000.0\", \"52,500.0\", \"50,000.0\", \"Feb\", \"15\", \"Mar\", \"18\", \"Apr\", \"15\", \"May\", \"15\", \"Jun\", \"17\", \"Jul\", \"TradingView\"]",
+  "raw_len_chars": 370,
+  "raw_tail": "[\"Yoma-15896 published on TradingView.com, Jun 05, 2024 17:42 UTC+1\", \"BTCUSD.T.P 4h, BINANCE\", \"USDT\", \"75,000.0\", \"(73,\", \"72,500.0\", \"71,646.2\", \"03:17:25\", \"70,000.0\", \"(67,\", \"67,500.0\", \"65,000.0\", \"62,500.0\", \"(60,\", \"60,000.0\", \"57,695.0\", \"55,000.0\", \"52,500.0\", \"50,000.0\", \"Feb\", \"15\", \"Mar\", \"18\", \"Apr\", \"15\", \"May\", \"15\", \"Jun\", \"17\", \"Jul\", \"TradingView\"]",
+  "raw_text": "[\"Yoma-15896 published on TradingView.com, Jun 05, 2024 17:42 UTC+1\", \"BTCUSD.T.P 4h, BINANCE\", \"USDT\", \"75,000.0\", \"(73,\", \"72,500.0\", \"71,646.2\", \"03:17:25\", \"70,000.0\", \"(67,\", \"67,500.0\", \"65,000.0\", \"62,500.0\", \"(60,\", \"60,000.0\", \"57,695.0\", \"55,000.0\", \"52,500.0\", \"50,000.0\", \"Feb\", \"15\", \"Mar\", \"18\", \"Apr\", \"15\", \"May\", \"15\", \"Jun\", \"17\", \"Jul\", \"TradingView\"]",
+  "salvaged_partial": false,
+  "token_count_numeric_like": 17,
+  "token_count_total": 31,
+  "tokens": [
+    {
+      "bbox": null,
+      "text": "Yoma-15896 published on TradingView.com, Jun 05, 2024 17:42 UTC+1"
+    },
+    {
+      "bbox": null,
+      "text": "BTCUSD.T.P 4h, BINANCE"
+    },
+    {
+      "bbox": null,
+      "text": "USDT"
+    },
+    {
+      "bbox": null,
+      "text": "75,000.0"
+    },
+    {
+      "bbox": null,
+      "text": "(73,"
+    },
+    {
+      "bbox": null,
+      "text": "72,500.0"
+    },
+    {
+      "bbox": null,
+      "text": "71,646.2"
+    },
+    {
+      "bbox": null,
+      "text": "03:17:25"
+    },
+    {
+      "bbox": null,
+      "text": "70,000.0"
+    },
+    {
+      "bbox": null,
+      "text": "(67,"
+    },
+    {
+      "bbox": null,
+      "text": "67,500.0"
+    },
+    {
+      "bbox": null,
+      "text": "65,000.0"
+    },
+    {
+      "bbox": null,
+      "text": "62,500.0"
+    },
+    {
+      "bbox": null,
+      "text": "(60,"
+    },
+    {
+      "bbox": null,
+      "text": "60,000.0"
+    },
+    {
+      "bbox": null,
+      "text": "57,695.0"
+    },
+    {
+      "bbox": null,
+      "text": "55,000.0"
+    },
+    {
+      "bbox": null,
+      "text": "52,500.0"
+    },
+    {
+      "bbox": null,
+      "text": "50,000.0"
+    },
+    {
+      "bbox": null,
+      "text": "Feb"
+    },
+    {
+      "bbox": null,
+      "text": "15"
+    },
+    {
+      "bbox": null,
+      "text": "Mar"
+    },
+    {
+      "bbox": null,
+      "text": "18"
+    },
+    {
+      "bbox": null,
+      "text": "Apr"
+    },
+    {
+      "bbox": null,
+      "text": "15"
+    },
+    {
+      "bbox": null,
+      "text": "May"
+    },
+    {
+      "bbox": null,
+      "text": "15"
+    },
+    {
+      "bbox": null,
+      "text": "Jun"
+    },
+    {
+      "bbox": null,
+      "text": "17"
+    },
+    {
+      "bbox": null,
+      "text": "Jul"
+    },
+    {
+      "bbox": null,
+      "text": "TradingView"
+    }
+  ]
+}

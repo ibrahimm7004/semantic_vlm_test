@@ -5,7 +5,7 @@ from src.validate import normalize_and_validate_result
 
 def test_result_debug_fields_and_no_token_leak() -> None:
     snippet = build_evidence_snippet(
-        [{"text": "ENTRY", "bbox": [1, 2, 3, 4]}, {"text": "$123.45", "bbox": [5, 6, 7, 8]}],
+        [{"t": "ENTRY", "b": [1, 2, 3, 4]}, {"t": "$123.45", "b": [5, 6, 7, 8]}],
         max_items=10,
     )
     debug = build_canonical_debug(
@@ -15,6 +15,8 @@ def test_result_debug_fields_and_no_token_leak() -> None:
         prompt_version_ocr="ocr_prompt_v1",
         ocr_parse_ok=True,
         ocr_error=None,
+        ocr_has_text=True,
+        parse_strategy_used="array_strings",
         sent_ocr_token_count=2,
         used_ocr_token_count=1,
         evidence_snippet=snippet,
@@ -37,6 +39,8 @@ def test_result_debug_fields_and_no_token_leak() -> None:
     assert out_debug["prompt_version_vlm"] == "vlm_prompt_v1"
     assert out_debug["prompt_version_ocr"] == "ocr_prompt_v1"
     assert out_debug["grounding_policy"].startswith("hard_abstain_on_empty_ocr")
+    assert out_debug["ocr_has_text"] is True
+    assert out_debug["parse_strategy_used"] == "array_strings"
     assert out_debug["sent_ocr_token_count"] == 2
     assert out_debug["used_ocr_token_count"] == 1
     assert out_debug["evidence_snippet"] == ["$123.45"]

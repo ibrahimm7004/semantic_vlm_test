@@ -1,0 +1,209 @@
+{
+  "bbox_present_rate": 0.0,
+  "complete_lines_parsed": 0,
+  "ended_with_sentinel": false,
+  "error": null,
+  "model": "rootsautomation/GutenOCR-3B",
+  "ocr_meta": {
+    "max_items": 250,
+    "max_new_tokens": 4096,
+    "model_name": "rootsautomation/GutenOCR-3B",
+    "prompt_version_ocr": "ocr_prompt_v1",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "parse_strategy_used": "array_strings",
+  "raw_head": "[\"AI.FR Action\", \"MN\", \"246.30\", \"219.11\", \"194.93\", \"173.41\", \"154.27\", \"137.24\", \"122.09\", \"108.61\", \"96.62\", \"85.96\", \"76.47\", \"68.03\", \"60.52\", \"53.84\", \"47.89\", \"42.61\", \"Géométrie : canal haussier\", \"X : @antoinextb\", \"37.90\", \"Fibonacci : série haussière\", \"IG : @antoine_andreani_xtb\", \"33.72\", \"26.J 12h\", \"30.00\", \"01.11.2004\", \"01.01.2008\", \"01.03.2011\", \"01.05.2014\", \"01.07.2017\", \"01.09.2020\", \"01.11.2023\", \"28.12.2026\", \"10.02.2030\", \"26.03.2033\", \"09.05.2036\", \"01.01.2008\", \"01.03.2",
+  "raw_len_chars": 603,
+  "raw_tail": "\"96.62\", \"85.96\", \"76.47\", \"68.03\", \"60.52\", \"53.84\", \"47.89\", \"42.61\", \"Géométrie : canal haussier\", \"X : @antoinextb\", \"37.90\", \"Fibonacci : série haussière\", \"IG : @antoine_andreani_xtb\", \"33.72\", \"26.J 12h\", \"30.00\", \"01.11.2004\", \"01.01.2008\", \"01.03.2011\", \"01.05.2014\", \"01.07.2017\", \"01.09.2020\", \"01.11.2023\", \"28.12.2026\", \"10.02.2030\", \"26.03.2033\", \"09.05.2036\", \"01.01.2008\", \"01.03.2011\", \"01.05.2014\", \"01.07.2017\", \"01.09.2020\", \"01.11.2023\", \"28.12.2026\", \"10.02.2030\", \"26.03.2033\"]",
+  "raw_text": "[\"AI.FR Action\", \"MN\", \"246.30\", \"219.11\", \"194.93\", \"173.41\", \"154.27\", \"137.24\", \"122.09\", \"108.61\", \"96.62\", \"85.96\", \"76.47\", \"68.03\", \"60.52\", \"53.84\", \"47.89\", \"42.61\", \"Géométrie : canal haussier\", \"X : @antoinextb\", \"37.90\", \"Fibonacci : série haussière\", \"IG : @antoine_andreani_xtb\", \"33.72\", \"26.J 12h\", \"30.00\", \"01.11.2004\", \"01.01.2008\", \"01.03.2011\", \"01.05.2014\", \"01.07.2017\", \"01.09.2020\", \"01.11.2023\", \"28.12.2026\", \"10.02.2030\", \"26.03.2033\", \"09.05.2036\", \"01.01.2008\", \"01.03.2011\", \"01.05.2014\", \"01.07.2017\", \"01.09.2020\", \"01.11.2023\", \"28.12.2026\", \"10.02.2030\", \"26.03.2033\"]",
+  "salvaged_partial": false,
+  "token_count_numeric_like": 19,
+  "token_count_total": 46,
+  "tokens": [
+    {
+      "bbox": null,
+      "text": "AI.FR Action"
+    },
+    {
+      "bbox": null,
+      "text": "MN"
+    },
+    {
+      "bbox": null,
+      "text": "246.30"
+    },
+    {
+      "bbox": null,
+      "text": "219.11"
+    },
+    {
+      "bbox": null,
+      "text": "194.93"
+    },
+    {
+      "bbox": null,
+      "text": "173.41"
+    },
+    {
+      "bbox": null,
+      "text": "154.27"
+    },
+    {
+      "bbox": null,
+      "text": "137.24"
+    },
+    {
+      "bbox": null,
+      "text": "122.09"
+    },
+    {
+      "bbox": null,
+      "text": "108.61"
+    },
+    {
+      "bbox": null,
+      "text": "96.62"
+    },
+    {
+      "bbox": null,
+      "text": "85.96"
+    },
+    {
+      "bbox": null,
+      "text": "76.47"
+    },
+    {
+      "bbox": null,
+      "text": "68.03"
+    },
+    {
+      "bbox": null,
+      "text": "60.52"
+    },
+    {
+      "bbox": null,
+      "text": "53.84"
+    },
+    {
+      "bbox": null,
+      "text": "47.89"
+    },
+    {
+      "bbox": null,
+      "text": "42.61"
+    },
+    {
+      "bbox": null,
+      "text": "Géométrie : canal haussier"
+    },
+    {
+      "bbox": null,
+      "text": "X : @antoinextb"
+    },
+    {
+      "bbox": null,
+      "text": "37.90"
+    },
+    {
+      "bbox": null,
+      "text": "Fibonacci : série haussière"
+    },
+    {
+      "bbox": null,
+      "text": "IG : @antoine_andreani_xtb"
+    },
+    {
+      "bbox": null,
+      "text": "33.72"
+    },
+    {
+      "bbox": null,
+      "text": "26.J 12h"
+    },
+    {
+      "bbox": null,
+      "text": "30.00"
+    },
+    {
+      "bbox": null,
+      "text": "01.11.2004"
+    },
+    {
+      "bbox": null,
+      "text": "01.01.2008"
+    },
+    {
+      "bbox": null,
+      "text": "01.03.2011"
+    },
+    {
+      "bbox": null,
+      "text": "01.05.2014"
+    },
+    {
+      "bbox": null,
+      "text": "01.07.2017"
+    },
+    {
+      "bbox": null,
+      "text": "01.09.2020"
+    },
+    {
+      "bbox": null,
+      "text": "01.11.2023"
+    },
+    {
+      "bbox": null,
+      "text": "28.12.2026"
+    },
+    {
+      "bbox": null,
+      "text": "10.02.2030"
+    },
+    {
+      "bbox": null,
+      "text": "26.03.2033"
+    },
+    {
+      "bbox": null,
+      "text": "09.05.2036"
+    },
+    {
+      "bbox": null,
+      "text": "01.01.2008"
+    },
+    {
+      "bbox": null,
+      "text": "01.03.2011"
+    },
+    {
+      "bbox": null,
+      "text": "01.05.2014"
+    },
+    {
+      "bbox": null,
+      "text": "01.07.2017"
+    },
+    {
+      "bbox": null,
+      "text": "01.09.2020"
+    },
+    {
+      "bbox": null,
+      "text": "01.11.2023"
+    },
+    {
+      "bbox": null,
+      "text": "28.12.2026"
+    },
+    {
+      "bbox": null,
+      "text": "10.02.2030"
+    },
+    {
+      "bbox": null,
+      "text": "26.03.2033"
+    }
+  ]
+}

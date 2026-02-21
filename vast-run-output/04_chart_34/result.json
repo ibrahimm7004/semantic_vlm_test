@@ -1,0 +1,70 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart 34.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [
+      "trade_plan_inconsistent"
+    ],
+    "debug": {
+      "evidence_snippet": [
+        "0.2000",
+        "0.1500",
+        "0.1000",
+        "0.05000",
+        "0.02108",
+        "0.01387",
+        "-0.04999",
+        "-0.09999",
+        "$38",
+        "$0.02108"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 43,
+      "used_ocr_token_count": 1,
+      "validation_errors": [
+        "trade_plan_inconsistent"
+      ],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.8,
+      "evidence_keywords": [
+        "blue arrow",
+        "upward trend"
+      ],
+      "label": "projection_path"
+    },
+    "levels": {
+      "resistances": [
+        0.02108
+      ],
+      "supports": [
+        0.02108
+      ],
+      "zones": [
+        0.02108
+      ]
+    },
+    "notes": "The chart shows a potential upward trend with a blue arrow indicating a positive projection. The price is currently at 0.02108, and there are no clear levels or patterns that can be confidently identified.",
+    "projection": {
+      "direction": "up",
+      "targets": [
+        0.02108
+      ],
+      "waypoints": [
+        0.02108
+      ]
+    },
+    "trade_plan": null
+  },
+  "status": "ok"
+}

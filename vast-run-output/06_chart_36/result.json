@@ -1,0 +1,96 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart 36.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [],
+    "debug": {
+      "evidence_snippet": [
+        "15",
+        "720,0",
+        "686,7",
+        "702,1",
+        "680,0",
+        "640,0",
+        "600,0",
+        "560,0",
+        "530,0",
+        "490,0"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 76,
+      "used_ocr_token_count": 15,
+      "validation_errors": [],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.9,
+      "evidence_keywords": [
+        "Majör Direnç",
+        "Dip Bölgesi",
+        "2021 Tepe Bölgesi"
+      ],
+      "label": "levels_map"
+    },
+    "levels": {
+      "resistances": [
+        370.0,
+        390.0,
+        410.0,
+        430.0,
+        450.0,
+        470.0,
+        490.0,
+        510.0,
+        530.0,
+        560.0
+      ],
+      "supports": [
+        200.0,
+        227.0,
+        247.0,
+        267.0,
+        289.0,
+        301.0,
+        313.0,
+        325.0,
+        340.0,
+        355.0
+      ],
+      "zones": [
+        355.0,
+        370.0,
+        390.0,
+        410.0,
+        430.0,
+        450.0,
+        470.0,
+        490.0,
+        510.0,
+        530.0
+      ]
+    },
+    "notes": "The chart shows support and resistance levels, with a focus on the 2021 peak and major resistance levels. The price action suggests a potential reversal at the major resistance level.",
+    "projection": {
+      "direction": null,
+      "targets": [],
+      "waypoints": []
+    },
+    "trade_plan": {
+      "confidence": 0.5,
+      "entry": null,
+      "side": null,
+      "stop": null,
+      "targets": []
+    }
+  },
+  "status": "ok"
+}

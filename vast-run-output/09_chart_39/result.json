@@ -1,0 +1,86 @@
+{
+  "friendli_model": "depemikqp6eh783",
+  "image": "/workspace/semantic_vlm_test/vast-test/test-images/chart 39.jpeg",
+  "ocr_model": "rootsautomation/GutenOCR-3B",
+  "result": {
+    "abstain_reasons": [],
+    "debug": {
+      "evidence_snippet": [
+        "116.00",
+        "112.00",
+        "108.00",
+        "104.00",
+        "100.00",
+        "97.11",
+        "96.00",
+        "92.00",
+        "87.83",
+        "84.00"
+      ],
+      "grounding_policy": "hard_abstain_on_empty_ocr=true;force_null_on_used_ocr_zero=true",
+      "model": "depemikqp6eh783",
+      "ocr_engine": "gutenocr",
+      "ocr_error": null,
+      "ocr_parse_ok": true,
+      "prompt_version_ocr": "ocr_prompt_v1",
+      "prompt_version_vlm": "vlm_prompt_v1",
+      "sent_ocr_token_count": 26,
+      "used_ocr_token_count": 16,
+      "validation_errors": [],
+      "vlm_base_url": "https://api.friendli.ai/dedicated/v1",
+      "vlm_model": "depemikqp6eh783",
+      "vlm_provider": "friendli"
+    },
+    "intent": {
+      "confidence": 0.8,
+      "evidence_keywords": [
+        "Bullish Pennant",
+        "Target"
+      ],
+      "label": "projection_path"
+    },
+    "levels": {
+      "resistances": [
+        92.0,
+        96.0,
+        100.0,
+        104.0,
+        108.0,
+        112.0,
+        116.0
+      ],
+      "supports": [
+        84.0,
+        80.0,
+        76.0,
+        72.0,
+        68.0,
+        64.0
+      ],
+      "zones": [
+        {
+          "label": "Current Price",
+          "price": 87.83
+        }
+      ]
+    },
+    "notes": "The chart shows a bullish pennant pattern with a target price of 97.11 and 112.00. The current price is 87.83, indicating a potential buy signal.",
+    "projection": {
+      "direction": "up",
+      "targets": [],
+      "waypoints": []
+    },
+    "trade_plan": {
+      "confidence": 0.8,
+      "entry": 87.83,
+      "side": "buy",
+      "stop": 84.0,
+      "targets": [
+        97.11,
+        112.0,
+        116.0
+      ]
+    }
+  },
+  "status": "ok"
+}

@@ -1,0 +1,197 @@
+{
+  "bbox_present_rate": 0.0,
+  "complete_lines_parsed": 0,
+  "ended_with_sentinel": false,
+  "error": null,
+  "model": "rootsautomation/GutenOCR-3B",
+  "ocr_meta": {
+    "max_items": 250,
+    "max_new_tokens": 4096,
+    "model_name": "rootsautomation/GutenOCR-3B",
+    "prompt_version_ocr": "ocr_prompt_v1",
+    "temperature": 0,
+    "top_p": 1
+  },
+  "parse_strategy_used": "array_strings",
+  "raw_head": "[\"Trade_Alts published on TradingView.com, Feb 12, 2024 16:13 UTC-8\", \"DOT / TetherUS, 1W, BINANCE 07.099 H7.377 L6.978 C7.368 +0.269 (+3.79%)\", \"USDT\", \"34.000\", \"32.000\", \"30.000\", \"29.287\", \"28.000\", \"26.000\", \"24.000\", \"22.000\", \"20.000\", \"18.000\", \"16.000\", \"14.000\", \"12.000\", \"10.000\", \"8.000\", \"0.008 - 0.005\", \"7.268\", \"9.98\", \"6d Oh\", \"7.360\", \"5.162\", \"2.198 (29.86%) 0.99\", \"4.000\", \"2.000\", \"2022\", \"Apr\", \"Jul\", \"Oct\", \"2023\", \"Apr\", \"Jul\", \"Oct\", \"2024\", \"Apr\", \"Jul\", \"Oct\", \"2025\", \"",
+  "raw_len_chars": 527,
+  "raw_tail": "radingView.com, Feb 12, 2024 16:13 UTC-8\", \"DOT / TetherUS, 1W, BINANCE 07.099 H7.377 L6.978 C7.368 +0.269 (+3.79%)\", \"USDT\", \"34.000\", \"32.000\", \"30.000\", \"29.287\", \"28.000\", \"26.000\", \"24.000\", \"22.000\", \"20.000\", \"18.000\", \"16.000\", \"14.000\", \"12.000\", \"10.000\", \"8.000\", \"0.008 - 0.005\", \"7.268\", \"9.98\", \"6d Oh\", \"7.360\", \"5.162\", \"2.198 (29.86%) 0.99\", \"4.000\", \"2.000\", \"2022\", \"Apr\", \"Jul\", \"Oct\", \"2023\", \"Apr\", \"Jul\", \"Oct\", \"2024\", \"Apr\", \"Jul\", \"Oct\", \"2025\", \"Apr\", \"Jul\", \"TradingView\"]",
+  "raw_text": "[\"Trade_Alts published on TradingView.com, Feb 12, 2024 16:13 UTC-8\", \"DOT / TetherUS, 1W, BINANCE 07.099 H7.377 L6.978 C7.368 +0.269 (+3.79%)\", \"USDT\", \"34.000\", \"32.000\", \"30.000\", \"29.287\", \"28.000\", \"26.000\", \"24.000\", \"22.000\", \"20.000\", \"18.000\", \"16.000\", \"14.000\", \"12.000\", \"10.000\", \"8.000\", \"0.008 - 0.005\", \"7.268\", \"9.98\", \"6d Oh\", \"7.360\", \"5.162\", \"2.198 (29.86%) 0.99\", \"4.000\", \"2.000\", \"2022\", \"Apr\", \"Jul\", \"Oct\", \"2023\", \"Apr\", \"Jul\", \"Oct\", \"2024\", \"Apr\", \"Jul\", \"Oct\", \"2025\", \"Apr\", \"Jul\", \"TradingView\"]",
+  "salvaged_partial": false,
+  "token_count_numeric_like": 25,
+  "token_count_total": 43,
+  "tokens": [
+    {
+      "bbox": null,
+      "text": "Trade_Alts published on TradingView.com, Feb 12, 2024 16:13 UTC-8"
+    },
+    {
+      "bbox": null,
+      "text": "DOT / TetherUS, 1W, BINANCE 07.099 H7.377 L6.978 C7.368 +0.269 (+3.79%)"
+    },
+    {
+      "bbox": null,
+      "text": "USDT"
+    },
+    {
+      "bbox": null,
+      "text": "34.000"
+    },
+    {
+      "bbox": null,
+      "text": "32.000"
+    },
+    {
+      "bbox": null,
+      "text": "30.000"
+    },
+    {
+      "bbox": null,
+      "text": "29.287"
+    },
+    {
+      "bbox": null,
+      "text": "28.000"
+    },
+    {
+      "bbox": null,
+      "text": "26.000"
+    },
+    {
+      "bbox": null,
+      "text": "24.000"
+    },
+    {
+      "bbox": null,
+      "text": "22.000"
+    },
+    {
+      "bbox": null,
+      "text": "20.000"
+    },
+    {
+      "bbox": null,
+      "text": "18.000"
+    },
+    {
+      "bbox": null,
+      "text": "16.000"
+    },
+    {
+      "bbox": null,
+      "text": "14.000"
+    },
+    {
+      "bbox": null,
+      "text": "12.000"
+    },
+    {
+      "bbox": null,
+      "text": "10.000"
+    },
+    {
+      "bbox": null,
+      "text": "8.000"
+    },
+    {
+      "bbox": null,
+      "text": "0.008 - 0.005"
+    },
+    {
+      "bbox": null,
+      "text": "7.268"
+    },
+    {
+      "bbox": null,
+      "text": "9.98"
+    },
+    {
+      "bbox": null,
+      "text": "6d Oh"
+    },
+    {
+      "bbox": null,
+      "text": "7.360"
+    },
+    {
+      "bbox": null,
+      "text": "5.162"
+    },
+    {
+      "bbox": null,
+      "text": "2.198 (29.86%) 0.99"
+    },
+    {
+      "bbox": null,
+      "text": "4.000"
+    },
+    {
+      "bbox": null,
+      "text": "2.000"
+    },
+    {
+      "bbox": null,
+      "text": "2022"
+    },
+    {
+      "bbox": null,
+      "text": "Apr"
+    },
+    {
+      "bbox": null,
+      "text": "Jul"
+    },
+    {
+      "bbox": null,
+      "text": "Oct"
+    },
+    {
+      "bbox": null,
+      "text": "2023"
+    },
+    {
+      "bbox": null,
+      "text": "Apr"
+    },
+    {
+      "bbox": null,
+      "text": "Jul"
+    },
+    {
+      "bbox": null,
+      "text": "Oct"
+    },
+    {
+      "bbox": null,
+      "text": "2024"
+    },
+    {
+      "bbox": null,
+      "text": "Apr"
+    },
+    {
+      "bbox": null,
+      "text": "Jul"
+    },
+    {
+      "bbox": null,
+      "text": "Oct"
+    },
+    {
+      "bbox": null,
+      "text": "2025"
+    },
+    {
+      "bbox": null,
+      "text": "Apr"
+    },
+    {
+      "bbox": null,
+      "text": "Jul"
+    },
+    {
+      "bbox": null,
+      "text": "TradingView"
+    }
+  ]
+}
